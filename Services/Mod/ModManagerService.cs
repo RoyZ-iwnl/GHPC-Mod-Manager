@@ -117,8 +117,7 @@ public partial class ModManagerService : IModManagerService
                 else
                 {
                     _loggingService.LogWarning(Strings.ModInManifestButFilesNotFound, modConfig.Id);
-                    _installManifest.InstalledMods.Remove(modConfig.Id);
-                    await SaveManifestAsync();
+                    await RemoveManifestEntryAsync(modConfig.Id);
                 }
             }
             else
@@ -620,8 +619,7 @@ public partial class ModManagerService : IModManagerService
         installInfo.IsAdoptedManualInstall = true;
 
         await LoadManifestAsync();
-        _installManifest.InstalledMods[modId] = installInfo;
-        await SaveManifestAsync();
+        await WriteManifestEntryAsync(modId, installInfo);
         _loggingService.LogInfo(Strings.ManualModAdopted, modId, version);
 
         if (wasDisabled && !await DisableModAsync(modId))
@@ -695,8 +693,7 @@ public partial class ModManagerService : IModManagerService
                         return false;
 
                     await LoadManifestAsync();
-                    _installManifest.InstalledMods[modConfig.Id] = quickInstallInfo;
-                    await SaveManifestAsync();
+                    await WriteManifestEntryAsync(modConfig.Id, quickInstallInfo);
 
                     _loggingService.LogInfo(Strings.ModReinstalledFromBackup, modConfig.Id, version);
                     return true;
@@ -744,8 +741,7 @@ public partial class ModManagerService : IModManagerService
                 _loggingService.LogWarning("Failed to refresh uninstalled backup after install: {0} {1}", modConfig.Id, version);
             }
 
-            _installManifest.InstalledMods[modConfig.Id] = installInfo;
-            await SaveManifestAsync();
+            await WriteManifestEntryAsync(modConfig.Id, installInfo);
 
             _loggingService.LogInfo(Strings.ModInstalled, modConfig.Id, version);
             return true;
@@ -761,6 +757,10 @@ public partial class ModManagerService : IModManagerService
     {
         string previousVersion = string.Empty;
         var wasDisabled = false;
+        // 追踪旧文件是否已被删除：只有到达 DeleteManagedFilesAsync 之后的异常，
+        // 才需要在 catch 中清理可能残留的部分新文件；
+        // 若异常发生在此之前（如下载失败），旧文件仍在磁盘上，不能误删。
+        var oldFilesDeleted = false;
         try
         {
             _loggingService.LogInfo(Strings.UpdatingMod, modId, "current", newVersion);
@@ -836,6 +836,7 @@ public partial class ModManagerService : IModManagerService
             }
 
             await DeleteManagedFilesAsync(currentPaths);
+            oldFilesDeleted = true;
 
             if (IsReplaceMode(modConfig))
             {
@@ -852,8 +853,7 @@ public partial class ModManagerService : IModManagerService
 
             if (wasDisabled)
             {
-                _installManifest.InstalledMods[modId] = newInstallInfo;
-                await SaveManifestAsync();
+                await WriteManifestEntryAsync(modId, newInstallInfo);
                 if (!await DisableModAsync(modId))
                     throw new InvalidOperationException($"Failed to preserve disabled state for {modId}.");
                 await LoadManifestAsync();
@@ -866,8 +866,7 @@ public partial class ModManagerService : IModManagerService
                 _loggingService.LogWarning("Failed to refresh uninstalled backup after update: {0} {1}", modId, newVersion);
             }
 
-            _installManifest.InstalledMods[modId] = newInstallInfo;
-            await SaveManifestAsync();
+            await WriteManifestEntryAsync(modId, newInstallInfo);
 
             // 手动安装的旧文件可能是自编译版本，GitHub上不一定能重新下载，保留其备份
             if (currentInstallInfo.IsAdoptedManualInstall)
@@ -901,8 +900,9 @@ public partial class ModManagerService : IModManagerService
                 if (modConfig != null)
                 {
                     // Direct 模式更新失败时,Step5(安装新版)可能已部分写入新文件到旧文件路径。
-                    // 恢复前先清理这些残留,避免 GetDirectRestoreConflictsAsync 把"部分新版"误判为目标冲突而中止恢复。
-                    if (!IsReplaceMode(modConfig) && _installManifest.InstalledMods.TryGetValue(modId, out var failedInstallInfo))
+                    // 仅当旧文件已被删除（即已进入安装阶段）时才清理残留，
+                    // 否则旧文件仍在磁盘上（下载失败、游戏运行检查失败等），不能误删。
+                    if (!IsReplaceMode(modConfig) && oldFilesDeleted && _installManifest.InstalledMods.TryGetValue(modId, out var failedInstallInfo))
                     {
                         try
                         {
@@ -917,8 +917,7 @@ public partial class ModManagerService : IModManagerService
                     var restoredInstallInfo = (await TryQuickReinstallAsync(modConfig, previousVersion)).InstallInfo;
                     if (restoredInstallInfo != null)
                     {
-                        _installManifest.InstalledMods[modId] = restoredInstallInfo;
-                        await SaveManifestAsync();
+                        await WriteManifestEntryAsync(modId, restoredInstallInfo);
                         if (wasDisabled && !await DisableModAsync(modId))
                             _loggingService.LogError(Strings.ModToggleError, modId, false);
                         await LoadManifestAsync();
@@ -990,8 +989,7 @@ public partial class ModManagerService : IModManagerService
                 }
             }
 
-            _installManifest.InstalledMods.Remove(modId);
-            await SaveManifestAsync();
+            await RemoveManifestEntryAsync(modId);
 
             _loggingService.LogInfo(Strings.ModUninstalled, modId);
             return true;
@@ -1323,8 +1321,7 @@ public partial class ModManagerService : IModManagerService
                     if (enabledInstallInfo == null)
                         return false;
 
-                    _installManifest.InstalledMods[modId] = enabledInstallInfo;
-                    await SaveManifestAsync();
+                    await WriteManifestEntryAsync(modId, enabledInstallInfo);
                     return true;
                 }
 
@@ -1341,8 +1338,7 @@ public partial class ModManagerService : IModManagerService
                             return false;
 
                         installInfo.BackupFiles.Clear();
-                        _installManifest.InstalledMods[modId] = installInfo;
-                        await SaveManifestAsync();
+                        await WriteManifestEntryAsync(modId, installInfo);
                         return true;
                     }
                 }
@@ -1815,6 +1811,43 @@ public partial class ModManagerService : IModManagerService
         await _manifestLock.WaitAsync();
         try
         {
+            await SaveManifestCoreAsync();
+        }
+        finally
+        {
+            _manifestLock.Release();
+        }
+    }
+
+    /// <summary>
+    /// 原子写入清单条目并保存，写入与保存在同一次锁内完成。
+    /// 避免并发 LoadManifestAsync 替换 _installManifest 引用后，
+    /// 后续 SaveManifestAsync 把已替换的新对象（不含本次条目）写回磁盘，
+    /// 导致刚安装/更新的 Mod 条目在并发场景下丢失。
+    /// </summary>
+    private async Task WriteManifestEntryAsync(string modId, ModInstallInfo info)
+    {
+        await _manifestLock.WaitAsync();
+        try
+        {
+            _installManifest.InstalledMods[modId] = info;
+            await SaveManifestCoreAsync();
+        }
+        finally
+        {
+            _manifestLock.Release();
+        }
+    }
+
+    /// <summary>
+    /// 原子移除清单条目并保存，同 WriteManifestEntryAsync 保证写-存原子性。
+    /// </summary>
+    private async Task RemoveManifestEntryAsync(string modId)
+    {
+        await _manifestLock.WaitAsync();
+        try
+        {
+            _installManifest.InstalledMods.Remove(modId);
             await SaveManifestCoreAsync();
         }
         finally

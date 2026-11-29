@@ -110,6 +110,18 @@ public partial class ModManagerService
             var targetRelease = releases.FirstOrDefault(r => r.TagName == version);
             if (targetRelease == null)
             {
+                // 7天缓存里找不到该Tag（可能是当天发布的新版），强制刷新重试一次
+                _loggingService.LogInfo("Tag {0} not in cache for {1}, force-refreshing releases", version, modConfig.Id);
+                releases = await _networkService.GetGitHubReleasesAsync(
+                    GetRepoOwner(modConfig.ReleaseUrl),
+                    GetRepoName(modConfig.ReleaseUrl),
+                    forceRefresh: true
+                );
+                targetRelease = releases.FirstOrDefault(r => r.TagName == version);
+            }
+
+            if (targetRelease == null)
+            {
                 _loggingService.LogError(Strings.ModVersionNotFound, modConfig.Id, version);
                 return null;
             }
