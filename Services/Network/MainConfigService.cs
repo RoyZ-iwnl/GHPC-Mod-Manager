@@ -82,6 +82,11 @@ public class MainConfigService : IMainConfigService
     public MainConfig? Config { get; private set; }
     public bool IsLoaded { get; private set; }
 
+    // 上次远程拉取成功的时间，用于避免 LoadAsync 后台任务和 ForceReloadAsync 重复拉取
+    private DateTime _lastRemoteFetchAt = DateTime.MinValue;
+    // 若后台拉取正在进行，ForceReloadAsync 可以等待它而非再发一次请求
+    private Task<MainConfig?>? _backgroundFetchTask;
+
     private string CachePath => Path.Combine(_settingsService.AppDataPath, CacheFileName);
 
     public MainConfigService(HttpClient httpClient, ISettingsService settingsService, ILoggingService loggingService)
@@ -100,12 +105,28 @@ public class MainConfigService : IMainConfigService
             return;
         }
 
+        // 若 LoadAsync 的后台拉取正在进行，直接等它完成，不重复发请求
+        if (_backgroundFetchTask != null && !_backgroundFetchTask.IsCompleted)
+        {
+            _loggingService.LogInfo("主配置后台拉取进行中，等待其完成而非重复请求");
+            var bgResult = await _backgroundFetchTask;
+            if (bgResult != null) return; // 后台拉取已更新 Config，直接复用
+        }
+
+        // 若刚刚（3秒内）已经从远程拉取成功，直接复用，不再发请求
+        if (_lastRemoteFetchAt > DateTime.Now.AddSeconds(-3) && Config != null)
+        {
+            _loggingService.LogInfo("主配置已在 3 秒内从远程加载，跳过重复拉取");
+            return;
+        }
+
         // 正常模式：直接等待远程拉取，不走后台线程
         var fresh = await FetchRemoteAsync();
         if (fresh != null)
         {
             Config = fresh;
             IsLoaded = true;
+            _lastRemoteFetchAt = DateTime.Now;
             await SaveCacheAsync(fresh);
             LogConfigValues("远程(强制刷新)", fresh);
         }
@@ -183,13 +204,14 @@ public class MainConfigService : IMainConfigService
         }
 
         // 后台拉取最新配置（不阻塞启动）
-        _ = Task.Run(async () =>
+        _backgroundFetchTask = Task.Run(async () =>
         {
             var fresh = await FetchRemoteAsync();
             if (fresh != null)
             {
                 Config = fresh;
                 IsLoaded = true;
+                _lastRemoteFetchAt = DateTime.Now;
                 await SaveCacheAsync(fresh);
                 LogConfigValues("远程", fresh);
             }
@@ -197,6 +219,7 @@ public class MainConfigService : IMainConfigService
             {
                 _loggingService.LogInfo(Strings.MainConfigFetchFailedUsingDefaults);
             }
+            return fresh;
         });
     }
 
@@ -279,12 +302,8 @@ public class MainConfigService : IMainConfigService
 
         if (config.ProxyServers != null && config.ProxyServers.Count > 0)
         {
+            // 只记数量，不逐行展开（136个节点会刷屏）
             _loggingService.LogInfo(string.Format(Strings.MainConfigProxyServersDelivered, config.ProxyServers.Count));
-            foreach (var ps in config.ProxyServers)
-            {
-                var displayZh = ps.DisplayName.TryGetValue("zh-CN", out var zh) ? zh : ps.Domain;
-                _loggingService.LogInfo($"    [{ps.Id}] {ps.Domain} ({displayZh})");
-            }
         }
         else
         {

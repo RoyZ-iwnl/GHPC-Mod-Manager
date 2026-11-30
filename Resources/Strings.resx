@@ -1793,6 +1793,12 @@ Remove completely also deletes all of its backups.</value>
   <data name="DeletedModBackup" xml:space="preserve">
     <value>Deleted mod backup: {0} version {1}</value>
   </data>
+  <data name="CleaningStaleVersionBackup" xml:space="preserve">
+    <value>Cleaning stale backup: {0} (latest: {1})</value>
+  </data>
+  <data name="FailedToCleanStaleVersionBackup" xml:space="preserve">
+    <value>Failed to clean stale backup: {0}</value>
+  </data>
   <data name="ExtractingArchive" xml:space="preserve">
     <value>Extracting archive: {0}</value>
   </data>

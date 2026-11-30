@@ -898,6 +898,15 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Cleaning stale backup: {0} (latest: {1}).
+        /// </summary>
+        public static string CleaningStaleVersionBackup {
+            get {
+                return ResourceManager.GetString("CleaningStaleVersionBackup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Clean Temp Files.
         /// </summary>
         public static string CleanTempFiles {
@@ -2605,6 +2614,15 @@ namespace GHPC_Mod_Manager.Resources {
         public static string FailedToCheckModUpdate {
             get {
                 return ResourceManager.GetString("FailedToCheckModUpdate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to clean stale backup: {0}.
+        /// </summary>
+        public static string FailedToCleanStaleVersionBackup {
+            get {
+                return ResourceManager.GetString("FailedToCleanStaleVersionBackup", resourceCulture);
             }
         }
         
