@@ -1793,6 +1793,12 @@
   <data name="DeletedModBackup" xml:space="preserve">
     <value>已删除MOD备份: {0} 版本 {1}</value>
   </data>
+  <data name="CleaningStaleVersionBackup" xml:space="preserve">
+    <value>清理过期备份: {0}（最新版本: {1}）</value>
+  </data>
+  <data name="FailedToCleanStaleVersionBackup" xml:space="preserve">
+    <value>删除过期备份失败: {0}</value>
+  </data>
   <data name="ExtractingArchive" xml:space="preserve">
     <value>正在解压归档文件: {0}</value>
   </data>

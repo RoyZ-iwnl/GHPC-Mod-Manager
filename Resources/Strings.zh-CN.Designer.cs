@@ -898,6 +898,15 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 清理过期备份: {0}（最新版本: {1}）.
+        /// </summary>
+        public static string CleaningStaleVersionBackup {
+            get {
+                return ResourceManager.GetString("CleaningStaleVersionBackup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 清理临时文件.
         /// </summary>
         public static string CleanTempFiles {
@@ -2605,6 +2614,15 @@ namespace GHPC_Mod_Manager.Resources {
         public static string FailedToCheckModUpdate {
             get {
                 return ResourceManager.GetString("FailedToCheckModUpdate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 删除过期备份失败: {0}.
+        /// </summary>
+        public static string FailedToCleanStaleVersionBackup {
+            get {
+                return ResourceManager.GetString("FailedToCleanStaleVersionBackup", resourceCulture);
             }
         }
         

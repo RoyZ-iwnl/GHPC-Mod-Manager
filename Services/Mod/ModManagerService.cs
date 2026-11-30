@@ -45,6 +45,9 @@ public interface IModManagerService
     // 检查配置段是否存在
     Task<bool> ConfigSectionExistsAsync(string modId);
     Task<List<ModIntegrityIssue>> CheckManagedModsIntegrityAsync();
+
+    // 清理该 Mod 不是最新版本的过期 uninstalled 备份
+    Task CleanupStaleVersionBackupsAsync(string modId, string latestVersion);
 }
 
 public partial class ModManagerService : IModManagerService
@@ -174,6 +177,13 @@ public partial class ModManagerService : IModManagerService
                 vm.HasBackup = !string.IsNullOrWhiteSpace(vm.LatestVersion) &&
                                vm.LatestVersion != GHPC_Mod_Manager.Resources.Strings.Unknown &&
                                await _modBackupService.CheckModBackupExistsAsync(vm.Id, vm.LatestVersion);
+
+                // 最新版本已确认，清理不再匹配的旧版本备份（无法用于快速重装，占用空间无意义）
+                if (vm.LatestVersion != GHPC_Mod_Manager.Resources.Strings.Unknown)
+                {
+                    try { await _modBackupService.CleanupStaleVersionBackupsAsync(vm.Id, vm.LatestVersion); }
+                    catch { /* 清理失败不影响主流程 */ }
+                }
             }
             catch
             {
@@ -2598,4 +2608,8 @@ public partial class ModManagerService : IModManagerService
             return false;
         }
     }
+
+    // IModManagerService wrapper，供 ViewModel 调用
+    public Task CleanupStaleVersionBackupsAsync(string modId, string latestVersion)
+        => _modBackupService.CleanupStaleVersionBackupsAsync(modId, latestVersion);
 }

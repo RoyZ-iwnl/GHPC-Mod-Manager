@@ -513,9 +513,19 @@ public class NetworkService : INetworkService
 
             if (apiResponse.IsRateLimited)
             {
-                _rateLimitBlocks[rateLimitKey] = DateTime.Now;
-                _loggingService.LogWarning(Strings.GitHubReleasesFetchError, repoOwner, repoName);
-                await ShowRateLimitWarningAsync(apiResponse.RateLimitReset);
+                if (apiResponse.IsPrimaryRateLimited)
+                {
+                    // 主额度用尽：标记1小时内不再重试，并弹出提示
+                    _rateLimitBlocks[rateLimitKey] = DateTime.Now;
+                    _loggingService.LogWarning(Strings.GitHubReleasesFetchError, repoOwner, repoName);
+                    await ShowRateLimitWarningAsync(apiResponse.RateLimitReset);
+                }
+                else
+                {
+                    // Secondary rate limit（并发请求过多）：短暂阻断，不弹对话框，记日志即可
+                    // 此类限制一般数秒到数分钟内自动解除，不应标记1小时，也不应报告额度耗尽
+                    _loggingService.LogWarning("GitHub secondary rate limit hit for {0}/{1}, using cached data", repoOwner, repoName);
+                }
 
                 var staleCache = await GetGitHubReleasesFromPersistentCacheAsync(repoOwner, repoName, ignoreExpiry: true);
                 return staleCache ?? new List<GitHubRelease>();
@@ -1547,7 +1557,7 @@ public class NetworkService : INetworkService
     }
 
     // GitHub API 请求结果：Releases 为 null 表示失败
-    private sealed record GitHubApiResponse(List<GitHubRelease>? Releases, HttpStatusCode? StatusCode, bool IsRateLimited, DateTime? RateLimitReset);
+    private sealed record GitHubApiResponse(List<GitHubRelease>? Releases, HttpStatusCode? StatusCode, bool IsRateLimited, bool IsPrimaryRateLimited, DateTime? RateLimitReset);
 
     /// <summary>
     /// 请求Releases列表并检查状态码，区分限额用尽、token失效和其他错误
@@ -1566,15 +1576,25 @@ public class NetworkService : INetworkService
         if (response.IsSuccessStatusCode)
         {
             var releases = JsonConvert.DeserializeObject<List<GitHubRelease>>(json) ?? new List<GitHubRelease>();
-            return new GitHubApiResponse(releases, response.StatusCode, false, resetAt);
+            return new GitHubApiResponse(releases, response.StatusCode, false, false, resetAt);
         }
 
-        // 限额用尽：403/429，且剩余额度为0或返回体提到 rate limit
+        // 限额用尽：403/429，且剩余额度为0
+        // secondary rate limit（并发超限）同样返回403，但 remaining 不为0，需要区分
         var remaining = response.Headers.TryGetValues("X-RateLimit-Remaining", out var values) ? values.FirstOrDefault() : null;
-        var isRateLimited = (response.StatusCode == HttpStatusCode.Forbidden || response.StatusCode == HttpStatusCode.TooManyRequests) &&
-                            (remaining == "0" || json.Contains("rate limit", StringComparison.OrdinalIgnoreCase));
+        var isPrimaryRateLimited = (response.StatusCode == HttpStatusCode.Forbidden || response.StatusCode == HttpStatusCode.TooManyRequests) &&
+                            remaining == "0";
+        var isSecondaryRateLimited = (response.StatusCode == HttpStatusCode.Forbidden || response.StatusCode == HttpStatusCode.TooManyRequests) &&
+                             remaining != "0" &&
+                             json.Contains("secondary rate limit", StringComparison.OrdinalIgnoreCase);
+        var isRateLimited = isPrimaryRateLimited || isSecondaryRateLimited;
 
-        return new GitHubApiResponse(null, response.StatusCode, isRateLimited, resetAt);
+        // 记录实际状态码和剩余额度，方便排查"明明没超限却弹窗"类问题
+        _loggingService.LogInfo("GitHub API 响应：{0} {1} remaining={2} body前200字符={3}",
+            (int)response.StatusCode, response.ReasonPhrase, remaining ?? "N/A",
+            json.Length > 200 ? json[..200] : json);
+
+        return new GitHubApiResponse(null, response.StatusCode, isRateLimited, isPrimaryRateLimited, resetAt);
     }
 
     // X-RateLimit-Reset 是 Unix 秒，转换为本地时间

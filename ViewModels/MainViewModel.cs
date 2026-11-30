@@ -1996,6 +1996,9 @@ public partial class MainViewModel : ObservableObject
                         {
                             mod.LatestVersion = latestVersion;
 
+                            // 新版本已确认，清理旧版本备份（后台执行，失败不影响更新检查）
+                            _ = _modManagerService.CleanupStaleVersionBackupsAsync(mod.Id, latestVersion);
+
                             // 版本比较前归一化（去 v 前缀和空白），避免 v2.0 与 2.0 误判为有更新
                             var normalizedInstalled = NormalizeVersion(mod.InstalledVersion);
                             var normalizedLatest = NormalizeVersion(latestVersion);

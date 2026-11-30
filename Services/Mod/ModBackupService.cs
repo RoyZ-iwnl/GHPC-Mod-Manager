@@ -15,6 +15,7 @@ public interface IModBackupService
     Task<bool> CheckModBackupExistsAsync(string modId, string version);
     Task<bool> DeleteModBackupAsync(string modId, string version);
     Task<long> CleanupModBackupsAsync();
+    Task CleanupStaleVersionBackupsAsync(string modId, string latestVersion);
     string GetBackupRootPath();
 }
 
@@ -481,6 +482,43 @@ public class ModBackupService : IModBackupService
         }
 
         return totalFreedBytes;
+    }
+
+    /// <summary>
+    /// 清理该 Mod 在 uninstalled 目录下不是最新版本的过期备份
+    /// 备份版本与 LatestVersion 不一致时无法用于快速重装，属无用数据
+    /// </summary>
+    public async Task CleanupStaleVersionBackupsAsync(string modId, string latestVersion)
+    {
+        if (string.IsNullOrEmpty(modId) || string.IsNullOrEmpty(latestVersion))
+            return;
+
+        if (!await InitializeBackupDirectoryAsync())
+            return;
+
+        if (!Directory.Exists(_uninstalledPath))
+            return;
+
+        // 只匹配该 mod 自己的备份目录（{modId}_v*），不影响其他 mod
+        var backupDirs = Directory.GetDirectories(_uninstalledPath, $"{modId}_v*");
+        var currentDirName = $"{modId}_v{latestVersion}";
+
+        foreach (var dir in backupDirs)
+        {
+            var dirName = Path.GetFileName(dir);
+            if (string.Equals(dirName, currentDirName, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            try
+            {
+                Directory.Delete(dir, true);
+                _loggingService.LogInfo(Strings.CleaningStaleVersionBackup, dirName, latestVersion);
+            }
+            catch (Exception ex)
+            {
+                _loggingService.LogError(ex, Strings.FailedToCleanStaleVersionBackup, dirName);
+            }
+        }
     }
 
     public string GetBackupRootPath()
