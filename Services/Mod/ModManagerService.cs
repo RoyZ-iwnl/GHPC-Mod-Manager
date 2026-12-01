@@ -61,6 +61,9 @@ public partial class ModManagerService : IModManagerService
     private readonly IMainConfigService _mainConfigService;
     private readonly IDialogService _dialogService;
     private readonly SemaphoreSlim _manifestLock = new(1, 1);
+    private readonly SemaphoreSlim _availableModsLock = new(1, 1);
+    // 每个 modId 的安装/更新互斥锁，防止同一 Mod 被并发操作导致 Manifest 覆盖
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, SemaphoreSlim> _modOpLocks = new();
     private List<ModConfig> _availableMods = new();
     private ModInstallManifest _installManifest = new();
     private Dictionary<string, Dictionary<string, string>> _configComments = new(); // Store comments for each mod
@@ -663,6 +666,13 @@ public partial class ModManagerService : IModManagerService
 
     public async Task<bool> InstallModAsync(ModConfig modConfig, string version, IProgress<DownloadProgress>? progress = null, bool skipDependencyCheck = false, bool skipConflictCheck = false, bool preferBackup = true, string? operationText = null)
     {
+        // 同一 Mod 同时只允许一个安装/更新操作，防止并发导致 Manifest 互相覆盖
+        var modLock = _modOpLocks.GetOrAdd(modConfig.Id, _ => new SemaphoreSlim(1, 1));
+        if (!await modLock.WaitAsync(0))
+        {
+            _loggingService.LogWarning("Mod {0} 已有操作进行中，跳过重复请求", modConfig.Id);
+            return false;
+        }
         try
         {
             _loggingService.LogInfo(Strings.Installing, modConfig.Id, version);
@@ -685,7 +695,8 @@ public partial class ModManagerService : IModManagerService
             if (_installManifest.InstalledMods.ContainsKey(modConfig.Id))
             {
                 _loggingService.LogInfo("Mod 已安装,转为更新流程: {0}", modConfig.Id);
-                return await UpdateModAsync(modConfig.Id, version, progress);
+                // 已持有 modLock，直接调内部实现（跳过外层的锁检查）
+                return await UpdateModCoreAsync(modConfig.Id, version, progress, operationText);
             }
 
             // Check if we can reinstall from backup first (quick install)
@@ -761,9 +772,31 @@ public partial class ModManagerService : IModManagerService
             _loggingService.LogError(ex, Strings.ModInstallError, modConfig.Id, version);
             return false;
         }
+        finally
+        {
+            modLock.Release();
+        }
     }
 
     public async Task<bool> UpdateModAsync(string modId, string newVersion, IProgress<DownloadProgress>? progress = null, string? operationText = null)
+    {
+        var modLock = _modOpLocks.GetOrAdd(modId, _ => new SemaphoreSlim(1, 1));
+        if (!await modLock.WaitAsync(0))
+        {
+            _loggingService.LogWarning("Mod {0} 已有操作进行中，跳过重复更新请求", modId);
+            return false;
+        }
+        try
+        {
+            return await UpdateModCoreAsync(modId, newVersion, progress, operationText);
+        }
+        finally
+        {
+            modLock.Release();
+        }
+    }
+
+    private async Task<bool> UpdateModCoreAsync(string modId, string newVersion, IProgress<DownloadProgress>? progress, string? operationText)
     {
         string previousVersion = string.Empty;
         var wasDisabled = false;
@@ -939,7 +972,7 @@ public partial class ModManagerService : IModManagerService
             {
                 _loggingService.LogError(restoreEx, "Failed to restore mod from backup after failed update: {0}", modId);
             }
-            
+
             return false;
         }
     }
@@ -1892,7 +1925,7 @@ public partial class ModManagerService : IModManagerService
 
     private async Task LoadAvailableModsAsync(bool forceRefresh = false)
     {
-        await _manifestLock.WaitAsync();
+        await _availableModsLock.WaitAsync();
         try
         {
             _availableMods = await GetModConfigsWithFallbackAsync(forceRefresh);
@@ -1904,7 +1937,7 @@ public partial class ModManagerService : IModManagerService
         }
         finally
         {
-            _manifestLock.Release();
+            _availableModsLock.Release();
         }
     }
 

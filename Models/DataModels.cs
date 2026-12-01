@@ -345,6 +345,10 @@ public class AppSettings
     /// </summary>
     public bool OpenWebsiteOnStartup { get; set; } = true;
     public int MaxConcurrentDownloads { get; set; } = 1;
+    /// <summary>
+    /// 上次记录的游戏版本，用于检测版本更新并自动禁用Mod
+    /// </summary>
+    public string LastKnownGameVersion { get; set; } = string.Empty;
 }
 
 public sealed class DownloadRequest

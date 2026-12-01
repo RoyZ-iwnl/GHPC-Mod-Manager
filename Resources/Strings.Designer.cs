@@ -1935,6 +1935,46 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Disable Incompatible Mods.
+        /// </summary>
+        public static string DisableIncompatibleModsButton {
+            get {
+                return ResourceManager.GetString("DisableIncompatibleModsButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The following mods will be disabled: {0}
+        ///
+        ///These mods are already on their latest version but do not support the current game version. You can re-enable them on the Mod Manager page at any time.
+        ///
+        ///Continue?.
+        /// </summary>
+        public static string DisableIncompatibleModsConfirm {
+            get {
+                return ResourceManager.GetString("DisableIncompatibleModsConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} mod(s) failed to disable, {1} succeeded. Check if the game is currently running..
+        /// </summary>
+        public static string DisableIncompatibleModsFailed {
+            get {
+                return ResourceManager.GetString("DisableIncompatibleModsFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Successfully disabled {0} incompatible mod(s)..
+        /// </summary>
+        public static string DisableIncompatibleModsSuccess {
+            get {
+                return ResourceManager.GetString("DisableIncompatibleModsSuccess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Temporarily Disable.
         /// </summary>
         public static string DisableMelonLoader {
@@ -3491,6 +3531,33 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to GHPC updated from {0} to {1}. {2} enabled mod(s) were automatically disabled. Please check for mod updates before re-enabling them..
+        /// </summary>
+        public static string GameVersionChangedBannerMessage {
+            get {
+                return ResourceManager.GetString("GameVersionChangedBannerMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to GHPC Updated — Mods Disabled.
+        /// </summary>
+        public static string GameVersionChangedBannerTitle {
+            get {
+                return ResourceManager.GetString("GameVersionChangedBannerTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Game version changed: {0} → {1}. {2} mod(s) automatically disabled..
+        /// </summary>
+        public static string GameVersionChangedLog {
+            get {
+                return ResourceManager.GetString("GameVersionChangedLog", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Game version detected from assets: {0}.
         /// </summary>
         public static string GameVersionFromAssets {
@@ -4459,6 +4526,78 @@ namespace GHPC_Mod_Manager.Resources {
         public static string LaunchCheckGameVersion {
             get {
                 return ResourceManager.GetString("LaunchCheckGameVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The mods listed above do not support the current game version and may malfunction or crash. Disabling them until the authors update them is recommended..
+        /// </summary>
+        public static string LaunchCheckHintCompatibility {
+            get {
+                return ResourceManager.GetString("LaunchCheckHintCompatibility", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Conflicting mods are enabled at the same time, which may cause crashes or malfunctions. Disable one of them before launching..
+        /// </summary>
+        public static string LaunchCheckHintConflict {
+            get {
+                return ResourceManager.GetString("LaunchCheckHintConflict", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Some installed mods have been delisted and are no longer maintained. They may be incompatible with the current game version. Disable them if issues occur..
+        /// </summary>
+        public static string LaunchCheckHintDelisted {
+            get {
+                return ResourceManager.GetString("LaunchCheckHintDelisted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Some mods are missing required dependencies and will not work correctly, possibly causing errors or crashes. Install the dependencies or disable the affected mods..
+        /// </summary>
+        public static string LaunchCheckHintDependency {
+            get {
+                return ResourceManager.GetString("LaunchCheckHintDependency", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Game not found and cannot launch. Please re-select the correct game directory in Settings..
+        /// </summary>
+        public static string LaunchCheckHintGamePath {
+            get {
+                return ResourceManager.GetString("LaunchCheckHintGamePath", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Some mod files are missing or modified and may fail to load. Reinstalling them via the Mod Manager before launching is recommended..
+        /// </summary>
+        public static string LaunchCheckHintIntegrity {
+            get {
+                return ResourceManager.GetString("LaunchCheckHintIntegrity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The Mod Manager is out of date. Some newer mods may not install or be managed correctly. Updating the manager is recommended..
+        /// </summary>
+        public static string LaunchCheckHintManagerVersion {
+            get {
+                return ResourceManager.GetString("LaunchCheckHintManagerVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Some mods have updates available. Older versions may be incompatible with the current game version. Updating before launching is recommended..
+        /// </summary>
+        public static string LaunchCheckHintModUpdate {
+            get {
+                return ResourceManager.GetString("LaunchCheckHintModUpdate", resourceCulture);
             }
         }
         

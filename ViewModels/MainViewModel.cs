@@ -232,7 +232,15 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private bool _isAppUpdateAvailable;
 
+    // 游戏版本变化横幅（会话级，不持久化）
     [ObservableProperty]
+    private bool _isGameVersionChangedBannerVisible;
+
+    [ObservableProperty]
+    private string _gameVersionChangedBannerMessage = string.Empty;
+
+    [ObservableProperty]
+
     private string _latestAppVersion = string.Empty;
 
     [ObservableProperty]
@@ -607,6 +615,8 @@ public partial class MainViewModel : ObservableObject
             {
                 _initialLoadCompleted.TrySetResult();
             }
+            // 检测游戏版本是否变化，自动禁用Mod并提示
+            await CheckGameVersionChangeAsync();
             await CheckManagedModIntegrityAsync(promptOnMismatch: false);
         }
         else
@@ -1626,6 +1636,7 @@ public partial class MainViewModel : ObservableObject
             var launchCheckWindow = new Views.LaunchCheckWindow(
                 _settingsService,
                 _serviceProvider.GetRequiredService<ILaunchCheckService>(),
+                _serviceProvider.GetRequiredService<IModManagerService>(),
                 _loggingService,
                 Mods.ToList());
 
@@ -1658,6 +1669,74 @@ public partial class MainViewModel : ObservableObject
             _loggingService.LogError(ex, Strings.LaunchGameError);
             StatusMessage = Strings.GameLaunchFailed;
         }
+    }
+
+    /// <summary>
+    /// 检查游戏版本是否变化，若变化则自动禁用所有已启用的Mod并显示横幅提示
+    /// </summary>
+    private async Task CheckGameVersionChangeAsync()
+    {
+        var gameRoot = _settingsService.Settings.GameRootPath;
+        if (string.IsNullOrEmpty(gameRoot)) return;
+
+        string? currentVersion;
+        try
+        {
+            currentVersion = await _melonLoaderService.GetCurrentGameVersionAsync(gameRoot);
+        }
+        catch (Exception ex)
+        {
+            _loggingService.LogError(ex, "GameVersionCheckError");
+            return;
+        }
+
+        if (string.IsNullOrEmpty(currentVersion)) return;
+
+        var lastVersion = _settingsService.Settings.LastKnownGameVersion;
+
+        // 更新记录的版本
+        _settingsService.Settings.LastKnownGameVersion = currentVersion;
+        await _settingsService.SaveSettingsAsync();
+
+        // 首次记录版本（之前为空），不触发禁用和横幅
+        if (string.IsNullOrEmpty(lastVersion)) return;
+
+        // 版本未变化
+        if (lastVersion == currentVersion) return;
+
+        // 版本已变化，禁用所有已安装且启用的Mod
+        var enabledMods = Mods.Where(m => m.IsInstalled && m.IsEnabled).ToList();
+        int disabledCount = 0;
+
+        foreach (var mod in enabledMods)
+        {
+            try
+            {
+                var success = await _modManagerService.DisableModAsync(mod.Id);
+                if (success)
+                {
+                    mod.IsEnabled = false;
+                    disabledCount++;
+                }
+            }
+            catch (Exception ex)
+            {
+                _loggingService.LogError(ex, "ModOperationFailed", mod.Id);
+            }
+        }
+
+        _loggingService.LogInfo("GameVersionChangedLog", lastVersion, currentVersion, disabledCount);
+
+        // 显示横幅
+        GameVersionChangedBannerMessage = string.Format(
+            Strings.GameVersionChangedBannerMessage, lastVersion, currentVersion, disabledCount);
+        IsGameVersionChangedBannerVisible = true;
+    }
+
+    [RelayCommand]
+    private void DismissGameVersionBanner()
+    {
+        IsGameVersionChangedBannerVisible = false;
     }
 
     private async Task<bool> CheckManagedModIntegrityAsync(bool promptOnMismatch)
@@ -2038,6 +2117,13 @@ public partial class MainViewModel : ObservableObject
 
             if (updatesFound > 0)
             {
+                // 若检查期间游戏已启动，不弹更新对话框
+                if (IsGameRunning)
+                {
+                    StatusMessage = string.Format(Strings.ModUpdatesFound, updatesFound);
+                    return;
+                }
+
                 // 收集有更新的 Mod
                 var updatableMods = modsToCheck
                     .Where(m => m.IsInstalled && m.CanUpdate)
@@ -2361,7 +2447,7 @@ public partial class MainViewModel : ObservableObject
 
     private bool CanExecuteCheckUpdates()
     {
-        return !IsCheckingUpdates && !IsTranslationUpdating && !IsOfflineMode;
+        return !IsCheckingUpdates && !IsTranslationUpdating && !IsOfflineMode && !IsGameRunning;
     }
 
     partial void OnIsDownloadingChanged(bool value)

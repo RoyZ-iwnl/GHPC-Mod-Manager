@@ -2622,6 +2622,46 @@ These mods may have issues or are no longer maintained. Do you still want to lau
   <data name="LaunchCheckCurrentVersion" xml:space="preserve">
     <value>Current Version</value>
   </data>
+  <data name="LaunchCheckHintGamePath" xml:space="preserve">
+    <value>Game not found and cannot launch. Please re-select the correct game directory in Settings.</value>
+  </data>
+  <data name="LaunchCheckHintModUpdate" xml:space="preserve">
+    <value>Some mods have updates available. Older versions may be incompatible with the current game version. Updating before launching is recommended.</value>
+  </data>
+  <data name="LaunchCheckHintConflict" xml:space="preserve">
+    <value>Conflicting mods are enabled at the same time, which may cause crashes or malfunctions. Disable one of them before launching.</value>
+  </data>
+  <data name="LaunchCheckHintDependency" xml:space="preserve">
+    <value>Some mods are missing required dependencies and will not work correctly, possibly causing errors or crashes. Install the dependencies or disable the affected mods.</value>
+  </data>
+  <data name="LaunchCheckHintDelisted" xml:space="preserve">
+    <value>Some installed mods have been delisted and are no longer maintained. They may be incompatible with the current game version. Disable them if issues occur.</value>
+  </data>
+  <data name="LaunchCheckHintIntegrity" xml:space="preserve">
+    <value>Some mod files are missing or modified and may fail to load. Reinstalling them via the Mod Manager before launching is recommended.</value>
+  </data>
+  <data name="LaunchCheckHintCompatibility" xml:space="preserve">
+    <value>The mods listed above do not support the current game version and may malfunction or crash. Disabling them until the authors update them is recommended.</value>
+  </data>
+  <data name="DisableIncompatibleModsButton" xml:space="preserve">
+    <value>Disable Incompatible Mods</value>
+  </data>
+  <data name="DisableIncompatibleModsConfirm" xml:space="preserve">
+    <value>The following mods will be disabled: {0}
+
+These mods are already on their latest version but do not support the current game version. You can re-enable them on the Mod Manager page at any time.
+
+Continue?</value>
+  </data>
+  <data name="DisableIncompatibleModsSuccess" xml:space="preserve">
+    <value>Successfully disabled {0} incompatible mod(s).</value>
+  </data>
+  <data name="DisableIncompatibleModsFailed" xml:space="preserve">
+    <value>{0} mod(s) failed to disable, {1} succeeded. Check if the game is currently running.</value>
+  </data>
+  <data name="LaunchCheckHintManagerVersion" xml:space="preserve">
+    <value>The Mod Manager is out of date. Some newer mods may not install or be managed correctly. Updating the manager is recommended.</value>
+  </data>
   <data name="ManagerUpdateAvailable" xml:space="preserve">
     <value>A new version of Mod Manager is available: {0}</value>
   </data>
@@ -3609,4 +3649,7 @@ Tip: move the Mod Manager to a normal folder, like Documents, and it won't need 
 
 Restart the Mod Manager as administrator? Choose No to just browse mods.</value></data>
   <data name="RecommendedWithSection" xml:space="preserve"><value>Recommended with this mod</value></data>
+  <data name="GameVersionChangedBannerTitle" xml:space="preserve"><value>GHPC Updated — Mods Disabled</value></data>
+  <data name="GameVersionChangedBannerMessage" xml:space="preserve"><value>GHPC updated from {0} to {1}. {2} enabled mod(s) were automatically disabled. Please check for mod updates before re-enabling them.</value></data>
+  <data name="GameVersionChangedLog" xml:space="preserve"><value>Game version changed: {0} → {1}. {2} mod(s) automatically disabled.</value></data>
 </root>

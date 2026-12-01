@@ -1935,6 +1935,46 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 一键禁用不兼容 Mod.
+        /// </summary>
+        public static string DisableIncompatibleModsButton {
+            get {
+                return ResourceManager.GetString("DisableIncompatibleModsButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 以下 Mod 将被禁用：{0}
+        ///
+        ///这些 Mod 已是最新版本，但不支持当前游戏版本。禁用后可在 Mod 管理页重新启用。
+        ///
+        ///确定继续吗？.
+        /// </summary>
+        public static string DisableIncompatibleModsConfirm {
+            get {
+                return ResourceManager.GetString("DisableIncompatibleModsConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 有 {0} 个 Mod 禁用失败，{1} 个成功。请检查游戏是否正在运行。.
+        /// </summary>
+        public static string DisableIncompatibleModsFailed {
+            get {
+                return ResourceManager.GetString("DisableIncompatibleModsFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 已成功禁用 {0} 个不兼容的 Mod。.
+        /// </summary>
+        public static string DisableIncompatibleModsSuccess {
+            get {
+                return ResourceManager.GetString("DisableIncompatibleModsSuccess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 临时禁用.
         /// </summary>
         public static string DisableMelonLoader {
@@ -3491,6 +3531,33 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to GHPC已从 {0} 更新至 {1}，已自动禁用 {2} 个Mod。请检查Mod更新后再重新启用。.
+        /// </summary>
+        public static string GameVersionChangedBannerMessage {
+            get {
+                return ResourceManager.GetString("GameVersionChangedBannerMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 游戏已更新 — 已自动禁用Mod.
+        /// </summary>
+        public static string GameVersionChangedBannerTitle {
+            get {
+                return ResourceManager.GetString("GameVersionChangedBannerTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 游戏版本已变化：{0} → {1}，已自动禁用 {2} 个Mod。.
+        /// </summary>
+        public static string GameVersionChangedLog {
+            get {
+                return ResourceManager.GetString("GameVersionChangedLog", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 从资源文件检测到游戏版本：{0}.
         /// </summary>
         public static string GameVersionFromAssets {
@@ -4442,6 +4509,78 @@ namespace GHPC_Mod_Manager.Resources {
         public static string LaunchCheckGameVersion {
             get {
                 return ResourceManager.GetString("LaunchCheckGameVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 以上 Mod 不支持当前游戏版本，可能出现功能异常甚至崩溃。建议禁用相关 Mod，等待作者适配后再启用。.
+        /// </summary>
+        public static string LaunchCheckHintCompatibility {
+            get {
+                return ResourceManager.GetString("LaunchCheckHintCompatibility", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 存在相互冲突的 Mod 同时启用，可能导致游戏崩溃或功能异常。建议禁用其中之一后再启动。.
+        /// </summary>
+        public static string LaunchCheckHintConflict {
+            get {
+                return ResourceManager.GetString("LaunchCheckHintConflict", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 部分已安装的 Mod 已被下架，不再维护。可能与当前游戏版本不兼容，出现异常时请及时禁用。.
+        /// </summary>
+        public static string LaunchCheckHintDelisted {
+            get {
+                return ResourceManager.GetString("LaunchCheckHintDelisted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 部分 Mod 缺少必要的依赖，无法正常工作，可能引发游戏报错或崩溃。请安装所需依赖，或禁用相关 Mod。.
+        /// </summary>
+        public static string LaunchCheckHintDependency {
+            get {
+                return ResourceManager.GetString("LaunchCheckHintDependency", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 找不到游戏，无法启动。请在设置中重新选择正确的游戏目录。.
+        /// </summary>
+        public static string LaunchCheckHintGamePath {
+            get {
+                return ResourceManager.GetString("LaunchCheckHintGamePath", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 部分 Mod 文件缺失或已被修改，可能无法正常加载。建议通过 Mod 管理器重新安装后再启动游戏。.
+        /// </summary>
+        public static string LaunchCheckHintIntegrity {
+            get {
+                return ResourceManager.GetString("LaunchCheckHintIntegrity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 当前 Mod 管理器版本过旧，部分新 Mod 可能无法正确安装或管理。建议尽快更新管理器。.
+        /// </summary>
+        public static string LaunchCheckHintManagerVersion {
+            get {
+                return ResourceManager.GetString("LaunchCheckHintManagerVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 部分 Mod 有可用更新。旧版本可能与当前游戏版本不兼容，建议更新后再启动游戏。.
+        /// </summary>
+        public static string LaunchCheckHintModUpdate {
+            get {
+                return ResourceManager.GetString("LaunchCheckHintModUpdate", resourceCulture);
             }
         }
         

@@ -61,6 +61,10 @@ public partial class ModDetailViewModel : ObservableObject
     [ObservableProperty]
     private bool _isInstalling;
 
+    // FS 直接操作互斥（Uninstall/Toggle），与下载中的安装互不影响
+    [ObservableProperty]
+    private bool _isManaging;
+
     [ObservableProperty]
     private double _progressValue;
 
@@ -349,11 +353,11 @@ public partial class ModDetailViewModel : ObservableObject
         }
     }
 
-    [RelayCommand(CanExecute = nameof(CanInstall))]
+    [RelayCommand(CanExecute = nameof(CanInstall), AllowConcurrentExecutions = true)]
     private async Task InstallSelectedVersionAsync()
         => await InstallSelectedVersionCoreAsync(preferBackup: true);
 
-    [RelayCommand(CanExecute = nameof(CanInstall))]
+    [RelayCommand(CanExecute = nameof(CanInstall), AllowConcurrentExecutions = true)]
     private async Task RedownloadInstallSelectedVersionAsync()
         => await InstallSelectedVersionCoreAsync(preferBackup: false);
 
@@ -505,7 +509,7 @@ public partial class ModDetailViewModel : ObservableObject
 
         try
         {
-            IsInstalling = true;
+            IsManaging = true;
             StatusMessage = string.Format(Strings.Uninstalling, Mod.DisplayName);
             var success = await _modManagerService.UninstallModAsync(Mod.Id);
             // 先正常卸载（失败时还有备份可回退），成功后再删除全部备份
@@ -521,7 +525,7 @@ public partial class ModDetailViewModel : ObservableObject
             _loggingService.LogError(ex, Strings.ModUninstallError, Mod.Id);
             StatusMessage = string.Format(Strings.UninstallFailed, Mod.DisplayName);
         }
-        finally { IsInstalling = false; }
+        finally { IsManaging = false; }
     }
 
     [RelayCommand(CanExecute = nameof(CanManage))]
@@ -538,7 +542,7 @@ public partial class ModDetailViewModel : ObservableObject
 
         try
         {
-            IsInstalling = true;
+            IsManaging = true;
             StatusMessage = string.Format(Strings.Uninstalling, Mod.DisplayName);
             var success = await _modManagerService.UninstallManualModAsync(Mod.Id);
             // 先正常卸载（失败时还有备份可回退），成功后再删除全部备份
@@ -554,7 +558,7 @@ public partial class ModDetailViewModel : ObservableObject
             _loggingService.LogError(ex, Strings.ModUninstallError, Mod.Id);
             StatusMessage = string.Format(Strings.UninstallFailed, Mod.DisplayName);
         }
-        finally { IsInstalling = false; }
+        finally { IsManaging = false; }
     }
 
     [RelayCommand(CanExecute = nameof(CanManage))]
@@ -564,7 +568,7 @@ public partial class ModDetailViewModel : ObservableObject
 
         try
         {
-            IsInstalling = true;
+            IsManaging = true;
             bool success;
             if (Mod.IsEnabled)
             {
@@ -587,10 +591,10 @@ public partial class ModDetailViewModel : ObservableObject
             _loggingService.LogError(ex, Strings.ModToggleError, Mod.Id);
             StatusMessage = string.Format(Strings.StatusToggleFailed, Mod.DisplayName);
         }
-        finally { IsInstalling = false; }
+        finally { IsManaging = false; }
     }
 
-    [RelayCommand(CanExecute = nameof(CanManage))]
+    [RelayCommand(CanExecute = nameof(CanManage), AllowConcurrentExecutions = true)]
     private async Task UpdateAsync()
     {
         if (Mod == null || !Mod.CanUpdate || SelectedRelease == null) return;
@@ -722,8 +726,9 @@ public partial class ModDetailViewModel : ObservableObject
             ConfigureModRequested?.Invoke(this, Mod.Id);
     }
 
-    private bool CanInstall() => !IsInstalling && SelectedRelease != null && Mod != null && !IsGameRunning;
-    private bool CanManage() => !IsInstalling && Mod != null && !IsGameRunning;
+    private bool CanInstall() => SelectedRelease != null && Mod != null && !IsGameRunning;
+    // Uninstall/Toggle 直接改文件系统，需与下载中的安装互斥
+    private bool CanManage() => !IsManaging && Mod != null && !IsGameRunning;
 
     partial void OnIsGameRunningChanged(bool value)
     {
@@ -738,12 +743,14 @@ public partial class ModDetailViewModel : ObservableObject
 
     partial void OnIsInstallingChanged(bool value)
     {
-        InstallSelectedVersionCommand.NotifyCanExecuteChanged();
-        RedownloadInstallSelectedVersionCommand.NotifyCanExecuteChanged();
+        // IsInstalling 现在只用于进度UI显示，不再影响命令可用性
+    }
+
+    partial void OnIsManagingChanged(bool value)
+    {
         UninstallCommand.NotifyCanExecuteChanged();
         UninstallManualModCommand.NotifyCanExecuteChanged();
         ToggleCommand.NotifyCanExecuteChanged();
-        UpdateCommand.NotifyCanExecuteChanged();
         ConfigureCommand.NotifyCanExecuteChanged();
     }
 
