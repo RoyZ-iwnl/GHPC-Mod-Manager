@@ -2587,6 +2587,46 @@
   <data name="LaunchCheckCurrentVersion" xml:space="preserve">
     <value>当前版本</value>
   </data>
+  <data name="LaunchCheckHintGamePath" xml:space="preserve">
+    <value>找不到游戏，无法启动。请在设置中重新选择正确的游戏目录。</value>
+  </data>
+  <data name="LaunchCheckHintModUpdate" xml:space="preserve">
+    <value>部分 Mod 有可用更新。旧版本可能与当前游戏版本不兼容，建议更新后再启动游戏。</value>
+  </data>
+  <data name="LaunchCheckHintConflict" xml:space="preserve">
+    <value>存在相互冲突的 Mod 同时启用，可能导致游戏崩溃或功能异常。建议禁用其中之一后再启动。</value>
+  </data>
+  <data name="LaunchCheckHintDependency" xml:space="preserve">
+    <value>部分 Mod 缺少必要的依赖，无法正常工作，可能引发游戏报错或崩溃。请安装所需依赖，或禁用相关 Mod。</value>
+  </data>
+  <data name="LaunchCheckHintDelisted" xml:space="preserve">
+    <value>部分已安装的 Mod 已被下架，不再维护。可能与当前游戏版本不兼容，出现异常时请及时禁用。</value>
+  </data>
+  <data name="LaunchCheckHintIntegrity" xml:space="preserve">
+    <value>部分 Mod 文件缺失或已被修改，可能无法正常加载。建议通过 Mod 管理器重新安装后再启动游戏。</value>
+  </data>
+  <data name="LaunchCheckHintCompatibility" xml:space="preserve">
+    <value>以上 Mod 不支持当前游戏版本，可能出现功能异常甚至崩溃。建议禁用相关 Mod，等待作者适配后再启用。</value>
+  </data>
+  <data name="DisableIncompatibleModsButton" xml:space="preserve">
+    <value>一键禁用不兼容 Mod</value>
+  </data>
+  <data name="DisableIncompatibleModsConfirm" xml:space="preserve">
+    <value>以下 Mod 将被禁用：{0}
+
+这些 Mod 已是最新版本，但不支持当前游戏版本。禁用后可在 Mod 管理页重新启用。
+
+确定继续吗？</value>
+  </data>
+  <data name="DisableIncompatibleModsSuccess" xml:space="preserve">
+    <value>已成功禁用 {0} 个不兼容的 Mod。</value>
+  </data>
+  <data name="DisableIncompatibleModsFailed" xml:space="preserve">
+    <value>有 {0} 个 Mod 禁用失败，{1} 个成功。请检查游戏是否正在运行。</value>
+  </data>
+  <data name="LaunchCheckHintManagerVersion" xml:space="preserve">
+    <value>当前 Mod 管理器版本过旧，部分新 Mod 可能无法正确安装或管理。建议尽快更新管理器。</value>
+  </data>
   <data name="ManagerUpdateAvailable" xml:space="preserve">
     <value>Mod管理器有新版本可用: {0}</value>
   </data>
@@ -3572,4 +3612,7 @@
 
 是否以管理员身份重启Mod管理器？选择“否”则只能浏览Mod。</value></data>
   <data name="RecommendedWithSection" xml:space="preserve"><value>作者推荐搭配</value></data>
+  <data name="GameVersionChangedBannerTitle" xml:space="preserve"><value>游戏已更新 — 已自动禁用Mod</value></data>
+  <data name="GameVersionChangedBannerMessage" xml:space="preserve"><value>GHPC已从 {0} 更新至 {1}，已自动禁用 {2} 个Mod。请检查Mod更新后再重新启用。</value></data>
+  <data name="GameVersionChangedLog" xml:space="preserve"><value>游戏版本已变化：{0} → {1}，已自动禁用 {2} 个Mod。</value></data>
 </root>

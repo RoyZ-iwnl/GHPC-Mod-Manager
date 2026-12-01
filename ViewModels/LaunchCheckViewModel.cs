@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GHPC_Mod_Manager.Helpers;
 using GHPC_Mod_Manager.Models;
 using GHPC_Mod_Manager.Resources;
 using GHPC_Mod_Manager.Services;
@@ -28,8 +29,11 @@ public partial class LaunchCheckStep : ObservableObject
     public string Id { get; }
     public string TitleKey { get; }
     public string? DescriptionKey { get; }
+    // 警告/失败时显示的影响提示文案 Key
+    public string? HintKey { get; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LocalizedHint))]
     private LaunchCheckStepStatus _status = LaunchCheckStepStatus.Pending;
 
     [ObservableProperty]
@@ -37,15 +41,29 @@ public partial class LaunchCheckStep : ObservableObject
 
     public bool RequiresOnline { get; }
 
-    public LaunchCheckStep(string id, string titleKey, string? descriptionKey = null, bool requiresOnline = false)
+    public LaunchCheckStep(string id, string titleKey, string? descriptionKey = null, bool requiresOnline = false,
+        string? hintKey = null)
     {
         Id = id;
         TitleKey = titleKey;
         DescriptionKey = descriptionKey;
         RequiresOnline = requiresOnline;
+        HintKey = hintKey;
     }
 
     public string LocalizedTitle => Strings.ResourceManager.GetString(TitleKey, Strings.Culture) ?? TitleKey;
+
+    // 当前步骤存在警告/失败时的本地化影响提示，无问题返回空
+    public string LocalizedHint
+    {
+        get
+        {
+            if (Status is not (LaunchCheckStepStatus.Warning or LaunchCheckStepStatus.Failed)
+                || string.IsNullOrEmpty(HintKey))
+                return string.Empty;
+            return Strings.ResourceManager.GetString(HintKey, Strings.Culture) ?? string.Empty;
+        }
+    }
 }
 
 /// <summary>
@@ -65,9 +83,12 @@ public partial class LaunchCheckViewModel : ObservableObject
 {
     private readonly ISettingsService _settingsService;
     private readonly ILaunchCheckService _launchCheckService;
+    private readonly IModManagerService _modManagerService;
     private readonly ILoggingService _loggingService;
 
     private List<ModViewModel> _allMods = new();
+    // 兼容性步骤中：已是最新但仍不兼容的 Mod ID，可一键禁用
+    private List<string> _compatibilityActionableModIds = new();
 
     [ObservableProperty]
     private ObservableCollection<LaunchCheckStep> _steps = new();
@@ -93,6 +114,14 @@ public partial class LaunchCheckViewModel : ObservableObject
     [ObservableProperty]
     private bool _showCancelButton = true;
 
+    // 是否显示一键禁用按钮（仅兼容性步骤 + 存在可操作 Mod）
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanShowDisableIncompatibleButton))]
+    private bool _hasCompatibilityActionableMods;
+
+    public bool CanShowDisableIncompatibleButton
+        => HasCompatibilityActionableMods && CurrentStep?.Id == "compatibility";
+
     public LaunchCheckStep? CurrentStep
         => CurrentStepIndex >= 0 && CurrentStepIndex < Steps.Count ? Steps[CurrentStepIndex] : null;
 
@@ -113,6 +142,10 @@ public partial class LaunchCheckViewModel : ObservableObject
     public ObservableCollection<string> CurrentStepDetails
         => CurrentStep?.Details ?? new ObservableCollection<string>();
 
+    // 当前步骤的影响提示（Warning/Failed 时有值）
+    public string CurrentStepHint
+        => CurrentStep?.LocalizedHint ?? string.Empty;
+
     public ObservableCollection<string> IssueSummary
         => new(
             Steps.Where(step => step.Status is LaunchCheckStepStatus.Warning or LaunchCheckStepStatus.Failed)
@@ -126,10 +159,12 @@ public partial class LaunchCheckViewModel : ObservableObject
     public LaunchCheckViewModel(
         ISettingsService settingsService,
         ILaunchCheckService launchCheckService,
+        IModManagerService modManagerService,
         ILoggingService loggingService)
     {
         _settingsService = settingsService;
         _launchCheckService = launchCheckService;
+        _modManagerService = modManagerService;
         _loggingService = loggingService;
     }
 
@@ -142,30 +177,40 @@ public partial class LaunchCheckViewModel : ObservableObject
         IsOnlineMode = _settingsService.Settings.OnlineCheckOnLaunch;
 
         Steps.Clear();
-        Steps.Add(new LaunchCheckStep("gamePath", "LaunchCheckGamePath"));
+        Steps.Add(new LaunchCheckStep("gamePath", "LaunchCheckGamePath",
+            hintKey: "LaunchCheckHintGamePath"));
 
         if (!_settingsService.Settings.SkipModUpdateCheck)
-            Steps.Add(new LaunchCheckStep("modUpdate", "LaunchCheckModUpdate", "ModUpdatesAvailableOnLaunch", requiresOnline: true));
+            Steps.Add(new LaunchCheckStep("modUpdate", "LaunchCheckModUpdate", "ModUpdatesAvailableOnLaunch", requiresOnline: true,
+                hintKey: "LaunchCheckHintModUpdate"));
 
         if (!_settingsService.Settings.SkipConflictCheck)
-            Steps.Add(new LaunchCheckStep("conflict", "LaunchCheckConflict"));
+            Steps.Add(new LaunchCheckStep("conflict", "LaunchCheckConflict",
+                hintKey: "LaunchCheckHintConflict"));
 
-        Steps.Add(new LaunchCheckStep("dependency", "LaunchCheckDependency"));
-        Steps.Add(new LaunchCheckStep("delisted", "LaunchCheckDelisted"));
+        Steps.Add(new LaunchCheckStep("dependency", "LaunchCheckDependency",
+            hintKey: "LaunchCheckHintDependency"));
+        Steps.Add(new LaunchCheckStep("delisted", "LaunchCheckDelisted",
+            hintKey: "LaunchCheckHintDelisted"));
 
         if (!_settingsService.Settings.SkipIntegrityCheck)
-            Steps.Add(new LaunchCheckStep("integrity", "LaunchCheckIntegrity"));
+            Steps.Add(new LaunchCheckStep("integrity", "LaunchCheckIntegrity",
+                hintKey: "LaunchCheckHintIntegrity"));
 
         if (!_settingsService.Settings.SkipGameVersionCheck)
-            Steps.Add(new LaunchCheckStep("compatibility", "LaunchCheckCompatibility"));
+            Steps.Add(new LaunchCheckStep("compatibility", "LaunchCheckCompatibility",
+                hintKey: "LaunchCheckHintCompatibility"));
 
         if (!_settingsService.Settings.SkipManagerVersionCheck)
-            Steps.Add(new LaunchCheckStep("managerVersion", "LaunchCheckManagerVersion", "ManagerUpdateAvailable", requiresOnline: true));
+            Steps.Add(new LaunchCheckStep("managerVersion", "LaunchCheckManagerVersion", "ManagerUpdateAvailable", requiresOnline: true,
+                hintKey: "LaunchCheckHintManagerVersion"));
 
         CurrentStepIndex = Steps.Count > 0 ? 0 : -1;
         CanContinue = false;
         ShowContinueButton = false;
         ShowCancelButton = true;
+        HasCompatibilityActionableMods = false;
+        _compatibilityActionableModIds.Clear();
         RefreshCurrentStepState();
     }
 
@@ -234,12 +279,92 @@ public partial class LaunchCheckViewModel : ObservableObject
             step.Status = evaluation.Status;
             foreach (var detail in evaluation.Details)
                 step.Details.Add(detail);
+
+            // 兼容性步骤：保存可操作 Mod ID，供一键禁用按钮使用
+            if (step.Id == "compatibility" && evaluation.ActionableModIds.Count > 0)
+            {
+                _compatibilityActionableModIds = evaluation.ActionableModIds;
+                HasCompatibilityActionableMods = true;
+            }
         }
         catch (Exception ex)
         {
             _loggingService.LogError(ex, "Launch check step failed: {0}", step.Id);
             step.Status = LaunchCheckStepStatus.Failed;
             step.Details.Add(ex.Message);
+        }
+    }
+
+    [RelayCommand]
+    public async Task DisableIncompatibleModsAsync()
+    {
+        if (_compatibilityActionableModIds.Count == 0 || IsChecking)
+            return;
+
+        var modNames = _allMods
+            .Where(m => _compatibilityActionableModIds.Contains(m.Id))
+            .Select(m => m.DisplayName)
+            .ToList();
+
+        // 二次确认，避免误操作
+        var result = MessageDialogHelper.Confirm(
+            string.Format(Strings.DisableIncompatibleModsConfirm, string.Join(", ", modNames)),
+            Strings.LaunchCheckCompatibility);
+
+        if (!result)
+            return;
+
+        var successCount = 0;
+        var failedCount = 0;
+        foreach (var modId in _compatibilityActionableModIds)
+        {
+            try
+            {
+                if (await _modManagerService.DisableModAsync(modId))
+                {
+                    successCount++;
+                    // 同步 UI 状态
+                    var mod = _allMods.FirstOrDefault(m => m.Id == modId);
+                    if (mod != null)
+                        mod.IsEnabled = false;
+                }
+                else
+                {
+                    failedCount++;
+                }
+            }
+            catch (Exception ex)
+            {
+                failedCount++;
+                _loggingService.LogError(ex, "Disable incompatible mod failed: {0}", modId);
+            }
+        }
+
+        if (failedCount == 0)
+        {
+            MessageDialogHelper.ShowInformation(
+                string.Format(Strings.DisableIncompatibleModsSuccess, successCount),
+                Strings.LaunchCheckCompatibility);
+
+            // 禁用成功后重新执行兼容性检查，刷新步骤状态
+            HasCompatibilityActionableMods = false;
+            _compatibilityActionableModIds.Clear();
+
+            var step = Steps.FirstOrDefault(s => s.Id == "compatibility");
+            if (step != null)
+            {
+                step.Details.Clear();
+                step.Status = LaunchCheckStepStatus.InProgress;
+                RefreshCurrentStepState();
+                await ExecuteStepAsync(step);
+                RefreshCurrentStepState();
+            }
+        }
+        else
+        {
+            MessageDialogHelper.ShowError(
+                string.Format(Strings.DisableIncompatibleModsFailed, failedCount, successCount),
+                Strings.LaunchCheckCompatibility);
         }
     }
 
@@ -311,6 +436,8 @@ public partial class LaunchCheckViewModel : ObservableObject
         OnPropertyChanged(nameof(CurrentStepTitle));
         OnPropertyChanged(nameof(CurrentStepStatusText));
         OnPropertyChanged(nameof(CurrentStepDetails));
+        OnPropertyChanged(nameof(CurrentStepHint));
+        OnPropertyChanged(nameof(CanShowDisableIncompatibleButton));
         OnPropertyChanged(nameof(IssueSummary));
         OnPropertyChanged(nameof(HasIssueSummary));
     }

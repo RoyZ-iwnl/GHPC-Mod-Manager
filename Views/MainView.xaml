@@ -428,6 +428,46 @@
                                 Foreground="{DynamicResource SurfaceBrush}"/>
                     </Grid>
                 </Border>
+
+                <!-- 游戏版本更新：已自动禁用Mod横幅 -->
+                <Border Margin="0,12,0,0"
+                        Style="{StaticResource PageBannerCardStyle}"
+                        Background="{DynamicResource WarningContainerBrush}"
+                        BorderBrush="{DynamicResource WarningBrush}"
+                        Visibility="{Binding IsGameVersionChangedBannerVisible, Converter={StaticResource BoolToVis}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal">
+                            <Path Data="{StaticResource IconWarning}"
+                                  Width="20" Height="20"
+                                  Margin="0,0,12,0"
+                                  Stretch="Uniform"
+                                  Stroke="{DynamicResource OnWarningContainerBrush}"
+                                  StrokeThickness="2"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  VerticalAlignment="Center"/>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{x:Static resources:Strings.GameVersionChangedBannerTitle}"
+                                           Style="{StaticResource PageSectionTitleTextStyle}"
+                                           Foreground="{DynamicResource OnWarningContainerBrush}"/>
+                                <TextBlock Margin="0,4,0,0"
+                                           Text="{Binding GameVersionChangedBannerMessage}"
+                                           Style="{StaticResource PageSubtitleTextStyle}"
+                                           Foreground="{DynamicResource OnWarningContainerBrush}"
+                                           TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                Content="{x:Static resources:Strings.Close}"
+                                Command="{Binding DismissGameVersionBannerCommand}"
+                                Margin="16,0,0,0"
+                                Style="{DynamicResource TextButtonStyle}"/>
+                    </Grid>
+                </Border>
             </StackPanel>
 
             <Border Grid.Row="2"

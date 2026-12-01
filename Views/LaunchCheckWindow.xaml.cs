@@ -13,6 +13,7 @@ public partial class LaunchCheckWindow : Window
     public LaunchCheckWindow(
         ISettingsService settingsService,
         ILaunchCheckService launchCheckService,
+        IModManagerService modManagerService,
         ILoggingService loggingService,
         List<ModViewModel> allMods)
     {
@@ -21,6 +22,7 @@ public partial class LaunchCheckWindow : Window
         _viewModel = new LaunchCheckViewModel(
             settingsService,
             launchCheckService,
+            modManagerService,
             loggingService);
 
         _viewModel.Initialize(allMods);

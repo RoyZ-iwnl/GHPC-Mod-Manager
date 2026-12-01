@@ -125,7 +125,8 @@ public class SettingsService : ISettingsService
                 OnlineCheckOnLaunch = _settings.OnlineCheckOnLaunch,
                 OpenWebsiteOnStartup = _settings.OpenWebsiteOnStartup,
                 MaxConcurrentDownloads = Math.Clamp(_settings.MaxConcurrentDownloads, 1, 3),
-                IsEndfieldThemeUnlocked = _settings.IsEndfieldThemeUnlocked
+                IsEndfieldThemeUnlocked = _settings.IsEndfieldThemeUnlocked,
+                LastKnownGameVersion = _settings.LastKnownGameVersion
             };
 
             var json = JsonConvert.SerializeObject(settingsToSave, Formatting.Indented);

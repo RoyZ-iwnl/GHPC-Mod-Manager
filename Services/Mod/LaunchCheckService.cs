@@ -9,6 +9,8 @@ public record LaunchCheckEvaluation
 {
     public LaunchCheckStepStatus Status { get; init; } = LaunchCheckStepStatus.Passed;
     public List<string> Details { get; init; } = new();
+    // 兼容性步骤专用：已是最新版本但仍不兼容，可以一键禁用的 Mod ID
+    public List<string> ActionableModIds { get; init; } = new();
 }
 
 public interface ILaunchCheckService
@@ -243,7 +245,8 @@ public class LaunchCheckService : ILaunchCheckService
         }
 
         var incompatibleMods = new List<string>();
-        foreach (var mod in mods.Where(m => m.IsInstalled))
+        var actionableModIds = new List<string>(); // 已是最新仍不兼容，可一键禁用
+        foreach (var mod in mods.Where(m => m.IsInstalled && m.IsEnabled))
         {
             var supportedVersions = mod.SupportedGameVersions
                 .Select(NormalizeVersion)
@@ -260,6 +263,9 @@ public class LaunchCheckService : ILaunchCheckService
             if (!supportedVersions.Contains(normalizedCurrentVersion, StringComparer.OrdinalIgnoreCase))
             {
                 incompatibleMods.Add($"{mod.DisplayName} ({mod.SupportedVersionsText})");
+                // 没有可用更新（已是最新），只能禁用等待作者适配
+                if (!mod.CanUpdate)
+                    actionableModIds.Add(mod.Id);
             }
         }
 
@@ -279,8 +285,9 @@ public class LaunchCheckService : ILaunchCheckService
             {
                 $"{Strings.LaunchCheckGameVersion}: {currentGameVersion}"
             }
-            .Concat(incompatibleMods.Select(mod => $"  - {mod}"))
-            .ToList()
+            .Concat(incompatibleMods.Select(mod => $"  • {mod}"))
+            .ToList(),
+            ActionableModIds = actionableModIds
         };
     }
 
