@@ -1453,7 +1453,8 @@ public partial class ModManagerService : IModManagerService
                         if (!string.IsNullOrEmpty(standaloneComment))
                         {
                             standaloneComments.Add(standaloneComment);
-                            _loggingService.LogInfo(Strings.FoundStandaloneComment, standaloneComment);
+                            if (CommandLineArgs.DevModeEnabled)
+                                _loggingService.LogInfo(Strings.FoundStandaloneComment, standaloneComment);
                         }
                         continue;
                     }
@@ -1505,7 +1506,8 @@ public partial class ModManagerService : IModManagerService
                             }
                             
                             var commentSuffix = string.IsNullOrEmpty(comment) ? "" : $" # {comment}";
-                            _loggingService.LogInfo(Strings.ReadConfigItem, key, value, commentSuffix);
+                            if (CommandLineArgs.DevModeEnabled)
+                                _loggingService.LogInfo(Strings.ReadConfigItem, key, value, commentSuffix);
                         }
                     }
                 }
@@ -1591,7 +1593,8 @@ public partial class ModManagerService : IModManagerService
                             var localizedComment = GetLocalizedConfigComment(modId, standaloneComment);
                             var commentItem = new ConfigurationItemViewModel(localizedComment);
                             result.Add(commentItem);
-                            _loggingService.LogInfo(Strings.FoundStandaloneComment, standaloneComment);
+                            if (CommandLineArgs.DevModeEnabled)
+                                _loggingService.LogInfo(Strings.FoundStandaloneComment, standaloneComment);
                         }
                         continue;
                     }
@@ -1687,7 +1690,8 @@ public partial class ModManagerService : IModManagerService
                             result.Add(configItem);
                             
                             var commentSuffix = string.IsNullOrEmpty(comment) ? "" : $" # {comment}";
-                            _loggingService.LogInfo(Strings.ReadConfigItem, key, value, commentSuffix);
+                            if (CommandLineArgs.DevModeEnabled)
+                                _loggingService.LogInfo(Strings.ReadConfigItem, key, value, commentSuffix);
                         }
                     }
                 }

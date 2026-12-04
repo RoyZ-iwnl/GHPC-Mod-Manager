@@ -89,6 +89,7 @@
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
                                         <!-- 行1：标题 + 操作按钮 -->
                                         <DockPanel Grid.Row="0" Margin="0,0,0,4">
@@ -184,7 +185,7 @@
                                         </DockPanel>
 
                                         <!-- 错误信息 -->
-                                        <TextBlock Grid.Row="2" Text="{Binding ErrorMessage}" Foreground="{DynamicResource ErrorBrush}"
+                                        <TextBlock Grid.Row="3" Text="{Binding ErrorMessage}" Foreground="{DynamicResource ErrorBrush}"
                                                    TextWrapping="Wrap" Margin="0,2,0,0"
                                                    Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}"/>
                                     </Grid>

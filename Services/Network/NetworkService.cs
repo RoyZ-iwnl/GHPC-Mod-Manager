@@ -644,6 +644,24 @@ public class NetworkService : INetworkService
                     });
                     return downloadData;
                 }
+                catch (OperationCanceledException oce) when (!cancellationToken.IsCancellationRequested)
+                {
+                    // 网络原因触发的假取消（如代理连通性测试超时、连接重置等），非用户操作
+                    // 转换为 HttpRequestException 参与重试逻辑，避免绕过所有重试直接报"已取消"
+                    lastException = new HttpRequestException($"连接中断: {oce.Message}", oce);
+
+                    if (candidateUrl != url)
+                    {
+                        _loggingService.LogWarning(Strings.GitHubProxyFailed, oce.Message, url);
+                    }
+
+                    var isLastCandidate = candidateUrl == candidateUrls.Last();
+                    var isLastAttempt = attempt == DownloadRetryAttempts;
+                    if (!isLastAttempt || !isLastCandidate)
+                    {
+                        _loggingService.LogWarning("DownloadAttemptRetrying", attempt, DownloadRetryAttempts, downloadTargetName, oce.Message);
+                    }
+                }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     lastException = ex;
