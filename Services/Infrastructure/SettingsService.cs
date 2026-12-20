@@ -123,6 +123,7 @@ public class SettingsService : ISettingsService
                 SkipModUpdateCheck = _settings.SkipModUpdateCheck,
                 SkipManagerVersionCheck = _settings.SkipManagerVersionCheck,
                 OnlineCheckOnLaunch = _settings.OnlineCheckOnLaunch,
+                IncludeModPrereleases = _settings.IncludeModPrereleases,
                 OpenWebsiteOnStartup = _settings.OpenWebsiteOnStartup,
                 MaxConcurrentDownloads = Math.Clamp(_settings.MaxConcurrentDownloads, 1, 3),
                 IsEndfieldThemeUnlocked = _settings.IsEndfieldThemeUnlocked,

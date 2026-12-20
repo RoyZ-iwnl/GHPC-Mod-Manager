@@ -351,6 +351,9 @@ public partial class SettingsViewModel : ObservableObject
     private bool _onlineCheckOnLaunch;
 
     [ObservableProperty]
+    private bool _includeModPrereleases;
+
+    [ObservableProperty]
     private bool _openWebsiteOnStartup;
 
     partial void OnOpenWebsiteOnStartupChanged(bool value)
@@ -533,6 +536,7 @@ public partial class SettingsViewModel : ObservableObject
         SkipModUpdateCheck = settings.SkipModUpdateCheck;
         SkipManagerVersionCheck = settings.SkipManagerVersionCheck;
         OnlineCheckOnLaunch = settings.OnlineCheckOnLaunch;
+        IncludeModPrereleases = settings.IncludeModPrereleases;
         OpenWebsiteOnStartup = settings.OpenWebsiteOnStartup;
 
         // 检查是否已解锁终末地主题
@@ -616,6 +620,8 @@ public partial class SettingsViewModel : ObservableObject
             settings.SkipModUpdateCheck = SkipModUpdateCheck;
             settings.SkipManagerVersionCheck = SkipManagerVersionCheck;
             settings.OnlineCheckOnLaunch = OnlineCheckOnLaunch;
+            var modChannelChanged = settings.IncludeModPrereleases != IncludeModPrereleases;
+            settings.IncludeModPrereleases = IncludeModPrereleases;
 
             await _settingsService.SaveSettingsAsync();
             _loggingService.LogInfo("DoH setting saved: enabled={0}, language={1}", settings.UseDnsOverHttps, settings.Language);
@@ -623,6 +629,9 @@ public partial class SettingsViewModel : ObservableObject
             // 换到普通权限写不进去的游戏目录时，询问以管理员身份重启
             if (gamePathChanged && App.OfferElevationForGameFolder(GameRootPath))
                 return;
+
+            if (modChannelChanged)
+                await _mainViewModel.Value.RefreshDataAsync();
 
             if (_themeService.CurrentTheme != SelectedTheme)
             {

@@ -227,11 +227,15 @@ public partial class ModConfigurationViewModel : ObservableObject
     
     public Window? OwnerWindow { get; set; }
     
+    private readonly IConfigEditorService _editor;
+
     public ModConfigurationViewModel(
+        IConfigEditorService editor,
         IModManagerService modManagerService,
         ILoggingService loggingService,
         ISettingsService settingsService)
     {
+        _editor = editor;
         _modManagerService = modManagerService;
         _loggingService = loggingService;
         _settingsService = settingsService;
@@ -307,32 +311,18 @@ public partial class ModConfigurationViewModel : ObservableObject
     {
         try
         {
-            // 使用新的有序方法获取配置项
-            var orderedConfigItems = await _modManagerService.GetModConfigurationOrderedAsync(ModId);
-            
-            await Application.Current.Dispatcher.InvokeAsync(() =>
-            {
-                Configuration.Clear();
-                
-                // 按顺序添加所有配置项和注释行
-                foreach (var item in orderedConfigItems)
-                {
-                    Configuration.Add(item);
-                }
-                
-                HasConfiguration = Configuration.Count > 0;
-                UpdateFilteredConfigurationCount();
-            });
-            
+            await _editor.OpenAsync(ModId);
+            Ready = true;
+            RefreshForm();
             StatusMessage = string.Format(Strings.ConfigurationItemsLoaded, Configuration.Count);
         }
         catch (Exception ex)
         {
             _loggingService.LogError(ex, Strings.ConfigurationLoadError, ModId);
-            StatusMessage = Strings.ConfigurationLoadFailed;
+            StatusMessage = Ready ? Strings.CfgInvalidFile : Strings.ConfigurationLoadFailed;
         }
     }
-    
+
     private async Task LoadPresetsAsync()
     {
         try
@@ -538,8 +528,7 @@ public partial class ModConfigurationViewModel : ObservableObject
     [RelayCommand]
     private async Task OkAsync()
     {
-        await SaveConfigurationAsync();
-        OwnerWindow?.Close();
+        if (await SaveConfigurationAsync()) OwnerWindow?.Close();
     }
     
     [RelayCommand]
@@ -564,64 +553,23 @@ public partial class ModConfigurationViewModel : ObservableObject
                 return;
             }
 
-            // 获取配置段名称用于显示
-            var modConfig = (await _modManagerService.GetModListAsync()).FirstOrDefault(m => m.Id == ModId);
-            var sectionName = modConfig?.Config.ConfigSectionNames is { Count: > 0 } sectionNames
-                ? string.Join(", ", sectionNames)
-                : ModId;
+            if (HasChanges && !await MessageDialogHelper.ConfirmAsync(Strings.CfgDiscard, Strings.Warning)) return;
 
+            // 获取配置段名称用于显示
+            var sectionName = string.Join(", ", _modManagerService.GetConfigSections(ModId));
             if (!await MessageDialogHelper.ConfirmAsync(
                 string.Format(Strings.ConfirmResetConfiguration, sectionName).Replace("\\n", Environment.NewLine),
-                Strings.ConfirmDelete))
-                return;
-
-            var success = await _modManagerService.ResetModConfigurationAsync(ModId);
-            if (success)
-            {
-                StatusMessage = string.Format(Strings.ConfigurationReset, sectionName);
-
-                // 清空当前配置显示
-                await Application.Current.Dispatcher.InvokeAsync(() =>
-                {
-                    Configuration.Clear();
-                    HasConfiguration = false;
-                    UpdateFilteredConfigurationCount();
-                });
-            }
-            else
-            {
-                StatusMessage = Strings.ConfigurationResetFailed;
-            }
+                Strings.ConfirmDelete)) return;
+            Busy = true;
+            await _editor.SaveAsync(reset: true);
+            RefreshForm();
+            StatusMessage = string.Format(Strings.ConfigurationReset, sectionName);
         }
         catch (Exception ex)
         {
             _loggingService.LogError(ex, Strings.ConfigurationResetFailed);
-            StatusMessage = Strings.ConfigurationResetFailed;
+            StatusMessage = ex.Message;
         }
-    }
-
-    private async Task SaveConfigurationAsync()
-    {
-        try
-        {
-            var config = new Dictionary<string, object>();
-            foreach (var item in Configuration)
-            {
-                // 跳过单独注释行，只保存配置项
-                if (!item.IsStandaloneComment)
-                {
-                    // 使用段名和原始键区分不同配置段的同名选项
-                    config[item.ConfigurationKey] = item.GetCurrentValue();
-                }
-            }
-            
-            var success = await _modManagerService.SaveModConfigurationAsync(ModId, config);
-            StatusMessage = success ? Strings.ConfigurationSaved : Strings.ConfigurationSaveError;
-        }
-        catch (Exception ex)
-        {
-            _loggingService.LogError(ex, Strings.ConfigurationSaveError, ModId);
-            StatusMessage = Strings.ConfigurationSaveError;
-        }
+        finally { Busy = false; }
     }
 }

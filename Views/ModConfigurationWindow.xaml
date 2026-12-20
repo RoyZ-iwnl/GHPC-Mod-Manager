@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:converters="clr-namespace:GHPC_Mod_Manager.Converters"
         xmlns:resources="clr-namespace:GHPC_Mod_Manager.Resources"
+        xmlns:avalon="http://icsharpcode.net/sharpdevelop/avalonedit"
         xmlns:controls="clr-namespace:GHPC_Mod_Manager.Views.Controls"
         mc:Ignorable="d"
         Title="{Binding WindowTitle}"
@@ -45,6 +46,15 @@
 
         <!-- 主内容 -->
         <Grid Grid.Row="1" Margin="20">
+        <Grid.Style>
+            <Style TargetType="Grid">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Busy}" Value="True">
+                        <Setter Property="IsEnabled" Value="False"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Grid.Style>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -53,6 +63,19 @@
 
         <Border Grid.Row="0"
                 Style="{StaticResource PageHeroCardStyle}">
+            <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" IsEnabled="{Binding Ready}">
+                <CheckBox x:Name="ScopeBox" Content="{x:Static resources:Strings.CfgScoped}" Margin="0,0,20,0"
+                          VerticalAlignment="Center" IsChecked="{Binding Scoped, Mode=OneWay}"
+                          Command="{Binding ToggleScopeCommand}"
+                          Visibility="{Binding CodeMode, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                <Button Command="{Binding SwitchEditorCommand}" Style="{DynamicResource OutlinedButtonStyle}">
+                    <Grid>
+                        <TextBlock Text="{x:Static resources:Strings.CfgCode}" Visibility="{Binding CodeMode, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
+                        <TextBlock Text="{x:Static resources:Strings.CfgVisual}" Visibility="{Binding CodeMode, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                    </Grid>
+                </Button>
+            </StackPanel>
             <StackPanel>
                 <TextBlock Text="MOD CONFIGURATION"
                            Style="{StaticResource HeroEyebrowTextStyle}"/>
@@ -63,9 +86,20 @@
                            Style="{StaticResource MonoMetaValueTextStyle}"
                            Foreground="{DynamicResource OnSurfaceVariantBrush}"/>
             </StackPanel>
+            </DockPanel>
         </Border>
 
-        <ScrollViewer Grid.Row="1"
+        <DockPanel Grid.Row="1" Margin="0,16" Visibility="{Binding CodeMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <TextBlock DockPanel.Dock="Top" Text="{x:Static resources:Strings.CfgAll}" Margin="0,0,0,8"
+                       Foreground="{DynamicResource WarningBrush}" Visibility="{Binding WarnFull, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+            <TextBlock DockPanel.Dock="Bottom" Text="{Binding Diagnostic}" Margin="0,8,0,0" TextWrapping="Wrap" MaxHeight="64"
+                       Foreground="{DynamicResource ErrorBrush}"/>
+            <avalon:TextEditor x:Name="Editor" FontFamily="Consolas" FontSize="16" Padding="10"
+                               Background="{DynamicResource SurfaceBrush}" Foreground="{DynamicResource OnSurfaceBrush}"
+                               LineNumbersForeground="{DynamicResource OnSurfaceVariantBrush}" ShowLineNumbers="True"
+                               IsReadOnly="{Binding ReadOnlyCode}" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"/>
+        </DockPanel>
+        <ScrollViewer Grid.Row="1" Visibility="{Binding CodeMode, Converter={StaticResource InverseBooleanToVisibilityConverter}}"
                       Style="{StaticResource AppScrollViewerStyle}"
                       Margin="0,16,0,16"
                       VerticalScrollBarVisibility="Auto"
@@ -181,12 +215,12 @@
                                                         <CheckBox IsChecked="{Binding BoolValue, Mode=TwoWay}"
                                                                   Visibility="{Binding IsBooleanType, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
-                                                        <TextBox Text="{Binding StringValue, Mode=TwoWay}"
+                                                        <TextBox Text="{Binding StringValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                                  Visibility="{Binding IsStringType, Converter={StaticResource BooleanToVisibilityConverter}}"
                                                                  Style="{DynamicResource OutlinedTextBoxStyle}"/>
 
                                                         <ComboBox ItemsSource="{Binding ChoiceOptions}"
-                                                                  SelectedItem="{Binding StringValue, Mode=TwoWay}"
+                                                                  SelectedItem="{Binding StringValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                                   Visibility="{Binding IsChoiceType, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
                                                         <ItemsControl ItemsSource="{Binding MultipleChoiceOptions}"
@@ -221,7 +255,7 @@
                 </Grid.ColumnDefinitions>
 
                 <TextBlock Grid.Column="0"
-                           Text="{Binding StatusMessage}"
+                           Text="{Binding StatusMessage}" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusMessage}"
                            VerticalAlignment="Center"
                            Style="{StaticResource PageSectionHintTextStyle}"/>
 

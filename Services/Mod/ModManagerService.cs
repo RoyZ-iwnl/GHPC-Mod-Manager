@@ -25,8 +25,8 @@ public interface IModManagerService
     Task<Dictionary<string, object>> GetModConfigurationAsync(string modId);
     Task<Dictionary<string, string>> GetModConfigurationCommentsAsync(string modId);
     Task<List<string>> GetModConfigurationStandaloneCommentsAsync(string modId);
-    Task<List<ConfigurationItemViewModel>> GetModConfigurationOrderedAsync(string modId);
-    Task<bool> SaveModConfigurationAsync(string modId, Dictionary<string, object> configuration);
+    /// <summary>返回当前 Mod 声明的配置段。</summary>
+    string[] GetConfigSections(string modId);
     Task RefreshModListAsync();
     string GetLocalizedConfigLabel(string modId, string configKey);
     string GetLocalizedConfigComment(string modId, string commentKey);
@@ -40,7 +40,6 @@ public interface IModManagerService
     Task<(bool AllSatisfied, List<string> MissingModIds)> CheckSingleModDependenciesAsync(string modId);
 
     // 重置MOD配置段
-    Task<bool> ResetModConfigurationAsync(string modId);
 
     // 检查配置段是否存在
     Task<bool> ConfigSectionExistsAsync(string modId);
@@ -1537,287 +1536,8 @@ public partial class ModManagerService : IModManagerService
         return _standaloneComments.GetValueOrDefault(modId) ?? new List<string>();
     }
 
-    public async Task<List<ConfigurationItemViewModel>> GetModConfigurationOrderedAsync(string modId)
-    {
-        var result = new List<ConfigurationItemViewModel>();
-
-        try
-        {
-            var modConfig = _availableMods.FirstOrDefault(m => m.Id == modId);
-            if (modConfig == null || modConfig.ConfigSectionNames.Count == 0)
-            {
-                _loggingService.LogInfo(Strings.ModConfigReadFailedNoSection, modId);
-                return result;
-            }
-
-            var gameRootPath = _settingsService.Settings.GameRootPath;
-            var configPath = Path.Combine(gameRootPath, "UserData", "MelonPreferences.cfg");
-
-            if (!File.Exists(configPath))
-            {
-                _loggingService.LogInfo(Strings.ConfigFileNotExists, configPath);
-                return result;
-            }
-
-            var lines = await File.ReadAllLinesAsync(configPath);
-            var inTargetSection = false;
-            var currentSectionName = string.Empty;
-            // 支持多个配置段落
-            var targetSectionNames = modConfig.ConfigSectionNames.Select(s => $"[{s}]").ToHashSet();
-
-            _loggingService.LogInfo(Strings.SearchingForConfigSection, string.Join(", ", targetSectionNames));
-
-            foreach (var line in lines)
-            {
-                var trimmed = line.Trim();
-
-                if (trimmed.StartsWith("[") && trimmed.EndsWith("]"))
-                {
-                    currentSectionName = trimmed[1..^1];
-                    inTargetSection = targetSectionNames.Contains(trimmed);
-                    if (inTargetSection)
-                    {
-                        _loggingService.LogInfo(Strings.FoundConfigSection, trimmed);
-                    }
-                    continue;
-                }
-
-                if (inTargetSection)
-                {
-                    // 处理单独的注释行（以#开头，即使包含=也是注释）
-                    if (trimmed.StartsWith("#"))
-                    {
-                        var standaloneComment = trimmed.Substring(1).Trim();
-                        if (!string.IsNullOrEmpty(standaloneComment))
-                        {
-                            var localizedComment = GetLocalizedConfigComment(modId, standaloneComment);
-                            var commentItem = new ConfigurationItemViewModel(localizedComment);
-                            result.Add(commentItem);
-                            if (CommandLineArgs.DevModeEnabled)
-                                _loggingService.LogInfo(Strings.FoundStandaloneComment, standaloneComment);
-                        }
-                        continue;
-                    }
-
-                    // 处理配置项（必须包含=且不以#开头）
-                    if (trimmed.Contains("="))
-                    {
-                        var parts = trimmed.Split('=', 2);
-                        if (parts.Length == 2)
-                        {
-                            var key = parts[0].Trim().Trim('"');
-                            var valueAndComment = parts[1];
-                            
-                            // Extract comment (everything after #)
-                            var comment = "";
-                            var commentIndex = valueAndComment.IndexOf('#');
-                            if (commentIndex >= 0)
-                            {
-                                comment = valueAndComment.Substring(commentIndex + 1).Trim();
-                                valueAndComment = valueAndComment.Substring(0, commentIndex);
-                            }
-                            
-                            var value = valueAndComment.Trim();
-                            
-                            // Check if this is a TOML array - starts with [ and ends with ]
-                            if (value.StartsWith("[") && value.EndsWith("]"))
-                            {
-                                // Keep arrays as-is, don't remove quotes
-                                // Arrays should not have outer quotes in TOML
-                            }
-                            else
-                            {
-                                // Remove quotes from regular string values
-                                value = value.Trim('"');
-                            }
-
-                            object typedValue;
-                            if (bool.TryParse(value, out var boolValue))
-                            {
-                                typedValue = boolValue;
-                            }
-                            else
-                            {
-                                typedValue = value;
-                            }
-                            
-                            var localizedLabel = GetLocalizedConfigLabel(modId, key);
-                            var localizedComment = string.IsNullOrEmpty(comment) ? "" :
-                                GetLocalizedConfigComment(modId, comment);
-
-                            var configItem = new ConfigurationItemViewModel(key, localizedLabel, typedValue, "", localizedComment)
-                            {
-                                SectionName = currentSectionName
-                            };
-
-                            // 检查是否为多选类型
-                            var multipleChoiceOptions = _modI18nService.GetMultipleChoiceOptions(modId, key);
-                            if (multipleChoiceOptions != null && multipleChoiceOptions.Count > 0)
-                            {
-                                configItem.IsMultipleChoiceType = true;
-                                configItem.IsStringType = false;
-
-                                // 解析当前值（数组格式）
-                                var selectedValues = new List<string>();
-                                if (value.StartsWith("[") && value.EndsWith("]"))
-                                {
-                                    var arrayContent = value.Substring(1, value.Length - 2);
-                                    selectedValues = arrayContent.Split(',')
-                                        .Select(v => v.Trim().Trim('"').Trim())
-                                        .Where(v => !string.IsNullOrEmpty(v))
-                                        .ToList();
-                                }
-
-                                // 创建多选选项
-                                foreach (var option in multipleChoiceOptions)
-                                {
-                                    var isSelected = selectedValues.Contains(option);
-                                    configItem.MultipleChoiceOptions.Add(new MultipleChoiceOption(option, isSelected));
-                                }
-                            }
-                            // 检查是否为单选类型
-                            else
-                            {
-                                var singleChoiceOptions = _modI18nService.GetSingleChoiceOptions(modId, key);
-                                if (singleChoiceOptions != null && singleChoiceOptions.Count > 0)
-                                {
-                                    configItem.IsChoiceType = true;
-                                    configItem.IsStringType = false;
-                                    configItem.ChoiceOptions = singleChoiceOptions;
-                                }
-                            }
-
-                            result.Add(configItem);
-                            
-                            var commentSuffix = string.IsNullOrEmpty(comment) ? "" : $" # {comment}";
-                            if (CommandLineArgs.DevModeEnabled)
-                                _loggingService.LogInfo(Strings.ReadConfigItem, key, value, commentSuffix);
-                        }
-                    }
-                }
-            }
-
-            _loggingService.LogInfo(Strings.ConfigReadOrderedComplete, modId, result.Count);
-            return result;
-        }
-        catch (Exception ex)
-        {
-            _loggingService.LogError(ex, Strings.ModConfigReadOrderedError, modId);
-            return result;
-        }
-    }
-
-    public async Task<bool> SaveModConfigurationAsync(string modId, Dictionary<string, object> configuration)
-    {
-        try
-        {
-            var modConfig = _availableMods.FirstOrDefault(m => m.Id == modId);
-            if (modConfig == null || modConfig.ConfigSectionNames.Count == 0)
-                return false;
-
-            var gameRootPath = _settingsService.Settings.GameRootPath;
-            var configPath = Path.Combine(gameRootPath, "UserData", "MelonPreferences.cfg");
-
-            if (!File.Exists(configPath))
-                return false;
-
-            var lines = await File.ReadAllLinesAsync(configPath);
-            var newLines = new List<string>();
-            var inTargetSection = false;
-            var currentSectionName = string.Empty;
-            // 支持多个配置段落
-            var targetSectionNames = modConfig.ConfigSectionNames.Select(s => $"[{s}]").ToHashSet();
-
-            foreach (var line in lines)
-            {
-                var trimmed = line.Trim();
-
-                if (trimmed.StartsWith("[") && trimmed.EndsWith("]"))
-                {
-                    currentSectionName = trimmed[1..^1];
-                    inTargetSection = targetSectionNames.Contains(trimmed);
-                    newLines.Add(line);
-                    continue;
-                }
-
-                if (inTargetSection && trimmed.Contains("="))
-                {
-                    var parts = trimmed.Split('=', 2);
-                    if (parts.Length == 2)
-                    {
-                        var key = parts[0].Trim().Trim('"');
-                        var configurationKey = ConfigurationItemViewModel.CreateConfigurationKey(currentSectionName, key);
-
-                        if (configuration.TryGetValue(configurationKey, out var newValue) ||
-                            configuration.TryGetValue(key, out newValue))
-                        {
-                            var comment = "";
-                            var valuePart = parts[1];
-                            var commentIndex = valuePart.IndexOf('#');
-                            if (commentIndex >= 0)
-                            {
-                                comment = valuePart.Substring(commentIndex);
-                            }
-
-                            string formattedValue;
-                            if (newValue is bool boolVal)
-                            {
-                                formattedValue = boolVal.ToString().ToLower();
-                            }
-                            else if (newValue is List<string> listVal)
-                            {
-                                // 多选类型：格式化为 TOML 数组
-                                var items = listVal.Select(item => $"\"{item}\"");
-                                formattedValue = $"[ {string.Join(", ", items)} ]";
-                            }
-                            else if (newValue is int || newValue is long || newValue is float || newValue is double)
-                            {
-                                // Keep numeric values as-is without quotes
-                                formattedValue = newValue.ToString();
-                            }
-                            else
-                            {
-                                var valueStr = newValue.ToString();
-
-                                // Try to determine if the original value was numeric
-                                var originalValue = parts[1].Substring(0, commentIndex >= 0 ? commentIndex : parts[1].Length).Trim();
-                                var wasNumeric = IsNumericValue(originalValue.Trim('"') ?? "");
-
-                                if (wasNumeric && IsNumericValue(valueStr ?? ""))
-                                {
-                                    // Keep as numeric without quotes
-                                    formattedValue = valueStr;
-                                }
-                                else if (valueStr?.Trim().StartsWith("[") == true && valueStr?.Trim().EndsWith("]") == true)
-                                {
-                                    // Keep arrays as-is, no quotes
-                                    formattedValue = valueStr.Trim();
-                                }
-                                else
-                                {
-                                    // Wrap strings in quotes
-                                    formattedValue = $"\"{valueStr}\"";
-                                }
-                            }
-                            newLines.Add($"\"{key}\" = {formattedValue} {comment}".Trim());
-                            continue;
-                        }
-                    }
-                }
-
-                newLines.Add(line);
-            }
-
-            await File.WriteAllLinesAsync(configPath, newLines);
-            _loggingService.LogInfo(Strings.ModConfigSaved, modId);
-            return true;
-        }
-        catch (Exception ex)
-        {
-            _loggingService.LogError(ex, Strings.ModConfigSaveError, modId);
-            return false;
-        }
-    }
+    public string[] GetConfigSections(string modId) =>
+        _availableMods.FirstOrDefault(m => m.Id == modId)?.ConfigSectionNames.ToArray() ?? [];
 
     public async Task RefreshModListAsync()
     {
@@ -2509,13 +2229,15 @@ public partial class ModManagerService : IModManagerService
 
             if (IsGitHubApiUrl(modConfig.ReleaseUrl))
             {
-                // GitHub 模式：获取所有 releases
                 var owner = GetRepoOwner(modConfig.ReleaseUrl);
                 var repo = GetRepoName(modConfig.ReleaseUrl);
                 if (string.IsNullOrEmpty(owner) || string.IsNullOrEmpty(repo))
                     return new List<GitHubRelease>();
 
-                return await _networkService.GetGitHubReleasesAsync(owner, repo, forceRefresh);
+                var releases = await _networkService.GetGitHubReleasesAsync(owner, repo, forceRefresh);
+                return _settingsService.Settings.IncludeModPrereleases
+                    ? releases
+                    : releases.Where(r => !r.PreRelease).ToList();
             }
             else
             {
@@ -2587,61 +2309,6 @@ public partial class ModManagerService : IModManagerService
         catch (Exception ex)
         {
             _loggingService.LogError(ex, "ConfigSectionExistsAsync failed for mod: {0}", modId);
-            return false;
-        }
-    }
-
-    public async Task<bool> ResetModConfigurationAsync(string modId)
-    {
-        try
-        {
-            var modConfig = _availableMods.FirstOrDefault(m => m.Id == modId);
-            if (modConfig == null || modConfig.ConfigSectionNames.Count == 0)
-                return false;
-
-            var gameRootPath = _settingsService.Settings.GameRootPath;
-            var configPath = Path.Combine(gameRootPath, "UserData", "MelonPreferences.cfg");
-
-            if (!File.Exists(configPath))
-                return false;
-
-            var lines = await File.ReadAllLinesAsync(configPath);
-            var newLines = new List<string>();
-            // 支持多个配置段落
-            var targetSections = modConfig.ConfigSectionNames.Select(s => $"[{s}]").ToHashSet(StringComparer.OrdinalIgnoreCase);
-            var inTargetSection = false;
-
-            foreach (var line in lines)
-            {
-                var trimmed = line.Trim();
-
-                // 检测到目标配置段开始
-                if (targetSections.Contains(trimmed))
-                {
-                    inTargetSection = true;
-                    continue; // 跳过配置段标题行
-                }
-
-                // 检测到新的配置段开始
-                if (trimmed.StartsWith("[") && trimmed.EndsWith("]"))
-                {
-                    inTargetSection = false;
-                }
-
-                // 不在目标配置段内，保留该行
-                if (!inTargetSection)
-                {
-                    newLines.Add(line);
-                }
-            }
-
-            await File.WriteAllLinesAsync(configPath, newLines);
-            _loggingService.LogInfo(Strings.ConfigurationReset, string.Join(", ", modConfig.ConfigSectionNames));
-            return true;
-        }
-        catch (Exception ex)
-        {
-            _loggingService.LogError(ex, Strings.ConfigurationResetFailed);
             return false;
         }
     }

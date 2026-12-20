@@ -235,24 +235,15 @@ public class BooleanAndToVisibilityConverter : IMultiValueConverter
     }
 }
 
-public class ResponsiveCardWidthConverter : IMultiValueConverter
+/// <summary>按列数分组，供浏览页逐行虚拟化。</summary>
+public class ModRowsConverter : IMultiValueConverter
 {
     public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
     {
-        if (values.Length == 0 || values[0] is not double viewportWidth || double.IsNaN(viewportWidth) || viewportWidth <= 0)
-            return 520d;
+        if (values is not [IEnumerable<ModViewModel> mods, int columns] || columns < 1)
+            return Array.Empty<ModViewModel[]>();
 
-        var availableWidth = Math.Max(360d, viewportWidth - 12d);
-        const double columnGap = 12d;
-        const double singleColumnThreshold = 960d;
-        const double minSingleColumnWidth = 360d;
-        const double minTwoColumnWidth = 420d;
-
-        if (availableWidth < singleColumnThreshold)
-            return Math.Max(minSingleColumnWidth, availableWidth);
-
-        var twoColumnWidth = Math.Floor((availableWidth - columnGap) / 2d);
-        return Math.Max(minTwoColumnWidth, twoColumnWidth);
+        return mods.Chunk(columns).ToArray();
     }
 
     public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
@@ -268,7 +259,7 @@ public class ResponsiveColumnCountConverter : IValueConverter
         if (value is not double viewportWidth || double.IsNaN(viewportWidth) || viewportWidth <= 0)
             return 1;
 
-        return viewportWidth >= 880d ? 2 : 1;
+        return viewportWidth >= 972d ? 2 : 1;
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

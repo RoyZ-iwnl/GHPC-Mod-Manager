@@ -673,6 +673,123 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Full file: changes can affect all mods..
+        /// </summary>
+        public static string CfgAll {
+            get {
+                return ResourceManager.GetString("CfgAll", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Code editor.
+        /// </summary>
+        public static string CfgCode {
+            get {
+                return ResourceManager.GetString("CfgCode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to This draft includes full-file edits. Save all changes to MelonPreferences.cfg, including changes outside this mod?.
+        /// </summary>
+        public static string CfgConfirm {
+            get {
+                return ResourceManager.GetString("CfgConfirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The file or game path changed. Reopen the configuration before saving..
+        /// </summary>
+        public static string CfgConflict {
+            get {
+                return ResourceManager.GetString("CfgConflict", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unsaved changes.
+        /// </summary>
+        public static string CfgDirty {
+            get {
+                return ResourceManager.GetString("CfgDirty", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Discard unsaved configuration changes?.
+        /// </summary>
+        public static string CfgDiscard {
+            get {
+                return ResourceManager.GetString("CfgDiscard", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Ctrl+Space: suggestions   ·   Ctrl+F: find   ·   Ctrl+S: save.
+        /// </summary>
+        public static string CfgHint {
+            get {
+                return ResourceManager.GetString("CfgHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to TOML error at line {0}, column {1}: {2}.
+        /// </summary>
+        public static string CfgInvalid {
+            get {
+                return ResourceManager.GetString("CfgInvalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Cannot isolate sections in invalid TOML. Open the full file to repair it..
+        /// </summary>
+        public static string CfgInvalidFile {
+            get {
+                return ResourceManager.GetString("CfgInvalidFile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No matching section. Uncheck the filter to edit the full file..
+        /// </summary>
+        public static string CfgMissing {
+            get {
+                return ResourceManager.GetString("CfgMissing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Only edit this mod’s sections.
+        /// </summary>
+        public static string CfgScoped {
+            get {
+                return ResourceManager.GetString("CfgScoped", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Keep the original section headers in order. Switch to full file mode to change sections..
+        /// </summary>
+        public static string CfgScopeError {
+            get {
+                return ResourceManager.GetString("CfgScopeError", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Visual editor.
+        /// </summary>
+        public static string CfgVisual {
+            get {
+                return ResourceManager.GetString("CfgVisual", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Check Mod &amp; i18n Updates.
         /// </summary>
         public static string CheckForModUpdates {
@@ -4113,6 +4230,15 @@ namespace GHPC_Mod_Manager.Resources {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Include pre-releases when installing and updating mods.
+        /// </summary>
+        public static string IncludeModPrereleases {
+            get {
+                return ResourceManager.GetString("IncludeModPrereleases", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Information.
         /// </summary>
