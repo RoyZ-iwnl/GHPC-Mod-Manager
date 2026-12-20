@@ -803,6 +803,9 @@
   <data name="SkipManagerVersionCheckOnLaunch" xml:space="preserve">
     <value>启动游戏时跳过Mod管理器版本检查</value>
   </data>
+  <data name="IncludeModPrereleases" xml:space="preserve">
+    <value>安装和更新 Mod 时包含预发布版（Pre-release）</value>
+  </data>
   <data name="OnlineCheckOnLaunch" xml:space="preserve">
     <value>启动游戏时进行在线检查</value>
   </data>
@@ -3615,4 +3618,17 @@
   <data name="GameVersionChangedBannerTitle" xml:space="preserve"><value>游戏已更新 — 已自动禁用Mod</value></data>
   <data name="GameVersionChangedBannerMessage" xml:space="preserve"><value>GHPC已从 {0} 更新至 {1}，已自动禁用 {2} 个Mod。请检查Mod更新后再重新启用。</value></data>
   <data name="GameVersionChangedLog" xml:space="preserve"><value>游戏版本已变化：{0} → {1}，已自动禁用 {2} 个Mod。</value></data>
+  <data name="CfgCode" xml:space="preserve"><value>代码编辑</value></data>
+  <data name="CfgVisual" xml:space="preserve"><value>可视化编辑</value></data>
+  <data name="CfgScoped" xml:space="preserve"><value>仅编辑当前 Mod 的配置段</value></data>
+  <data name="CfgHint" xml:space="preserve"><value>Ctrl+Space 补全   ·   Ctrl+F 查找   ·   Ctrl+S 保存</value></data>
+  <data name="CfgAll" xml:space="preserve"><value>正在编辑完整文件，修改可能影响所有 Mod。</value></data>
+  <data name="CfgConfirm" xml:space="preserve"><value>草稿包含完整文件模式下的修改。是否保存 MelonPreferences.cfg 中的全部修改，包括当前 Mod 之外的修改？</value></data>
+  <data name="CfgDiscard" xml:space="preserve"><value>放弃未保存的配置修改？</value></data>
+  <data name="CfgConflict" xml:space="preserve"><value>配置文件或游戏路径已改变，请重新打开配置后再保存。</value></data>
+  <data name="CfgScopeError" xml:space="preserve"><value>请按原顺序保留当前 Mod 的段标题。如需修改配置段，请切换到完整文件模式。</value></data>
+  <data name="CfgInvalid" xml:space="preserve"><value>TOML 语法错误，第 {0} 行，第 {1} 列：{2}</value></data>
+  <data name="CfgDirty" xml:space="preserve"><value>有未保存的修改</value></data>
+  <data name="CfgMissing" xml:space="preserve"><value>未找到匹配的配置段。取消勾选筛选项可编辑完整文件。</value></data>
+  <data name="CfgInvalidFile" xml:space="preserve"><value>文件存在 TOML 语法错误，无法隔离配置段。请切换到完整文件模式修复。</value></data>
 </root>

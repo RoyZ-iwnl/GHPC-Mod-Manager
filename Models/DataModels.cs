@@ -334,6 +334,8 @@ public class AppSettings
     /// 启动游戏时进行在线检查（全局开关）
     /// </summary>
     public bool OnlineCheckOnLaunch { get; set; } = true;
+    /// <summary>Mod 版本选择是否包含 GitHub 预发布版</summary>
+    public bool IncludeModPrereleases { get; set; } = false;
     /// <summary>
     /// 是否已解锁终末地主题（彩蛋）
     /// null 或 false = 未解锁，true = 已解锁

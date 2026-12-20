@@ -673,6 +673,123 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 正在编辑完整文件，修改可能影响所有 Mod。.
+        /// </summary>
+        public static string CfgAll {
+            get {
+                return ResourceManager.GetString("CfgAll", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 代码编辑.
+        /// </summary>
+        public static string CfgCode {
+            get {
+                return ResourceManager.GetString("CfgCode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 草稿包含完整文件模式下的修改。是否保存 MelonPreferences.cfg 中的全部修改，包括当前 Mod 之外的修改？.
+        /// </summary>
+        public static string CfgConfirm {
+            get {
+                return ResourceManager.GetString("CfgConfirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 配置文件或游戏路径已改变，请重新打开配置后再保存。.
+        /// </summary>
+        public static string CfgConflict {
+            get {
+                return ResourceManager.GetString("CfgConflict", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 有未保存的修改.
+        /// </summary>
+        public static string CfgDirty {
+            get {
+                return ResourceManager.GetString("CfgDirty", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 放弃未保存的配置修改？.
+        /// </summary>
+        public static string CfgDiscard {
+            get {
+                return ResourceManager.GetString("CfgDiscard", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Ctrl+Space 补全   ·   Ctrl+F 查找   ·   Ctrl+S 保存.
+        /// </summary>
+        public static string CfgHint {
+            get {
+                return ResourceManager.GetString("CfgHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to TOML 语法错误，第 {0} 行，第 {1} 列：{2}.
+        /// </summary>
+        public static string CfgInvalid {
+            get {
+                return ResourceManager.GetString("CfgInvalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 文件存在 TOML 语法错误，无法隔离配置段。请切换到完整文件模式修复。.
+        /// </summary>
+        public static string CfgInvalidFile {
+            get {
+                return ResourceManager.GetString("CfgInvalidFile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 未找到匹配的配置段。取消勾选筛选项可编辑完整文件。.
+        /// </summary>
+        public static string CfgMissing {
+            get {
+                return ResourceManager.GetString("CfgMissing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 仅编辑当前 Mod 的配置段.
+        /// </summary>
+        public static string CfgScoped {
+            get {
+                return ResourceManager.GetString("CfgScoped", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 请按原顺序保留当前 Mod 的段标题。如需修改配置段，请切换到完整文件模式。.
+        /// </summary>
+        public static string CfgScopeError {
+            get {
+                return ResourceManager.GetString("CfgScopeError", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 可视化编辑.
+        /// </summary>
+        public static string CfgVisual {
+            get {
+                return ResourceManager.GetString("CfgVisual", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to 检查模组与翻译更新.
         /// </summary>
         public static string CheckForModUpdates {
@@ -4096,6 +4213,15 @@ namespace GHPC_Mod_Manager.Resources {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to 安装和更新 Mod 时包含预发布版（Pre-release）.
+        /// </summary>
+        public static string IncludeModPrereleases {
+            get {
+                return ResourceManager.GetString("IncludeModPrereleases", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to 提示.
         /// </summary>

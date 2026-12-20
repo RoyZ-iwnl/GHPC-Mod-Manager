@@ -120,7 +120,7 @@ public partial class ModManagerService
                 targetRelease = releases.FirstOrDefault(r => r.TagName == version);
             }
 
-            if (targetRelease == null)
+            if (targetRelease == null || (targetRelease.PreRelease && !_settingsService.Settings.IncludeModPrereleases))
             {
                 _loggingService.LogError(Strings.ModVersionNotFound, modConfig.Id, version);
                 return null;

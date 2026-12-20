@@ -803,6 +803,9 @@
   <data name="SkipManagerVersionCheckOnLaunch" xml:space="preserve">
     <value>Skip mod manager version check when launching game</value>
   </data>
+  <data name="IncludeModPrereleases" xml:space="preserve">
+    <value>Include pre-releases when installing and updating mods</value>
+  </data>
   <data name="OnlineCheckOnLaunch" xml:space="preserve">
     <value>Perform online checks when launching game</value>
   </data>
@@ -3652,4 +3655,17 @@ Restart the Mod Manager as administrator? Choose No to just browse mods.</value>
   <data name="GameVersionChangedBannerTitle" xml:space="preserve"><value>GHPC Updated — Mods Disabled</value></data>
   <data name="GameVersionChangedBannerMessage" xml:space="preserve"><value>GHPC updated from {0} to {1}. {2} enabled mod(s) were automatically disabled. Please check for mod updates before re-enabling them.</value></data>
   <data name="GameVersionChangedLog" xml:space="preserve"><value>Game version changed: {0} → {1}. {2} mod(s) automatically disabled.</value></data>
+  <data name="CfgCode" xml:space="preserve"><value>Code editor</value></data>
+  <data name="CfgVisual" xml:space="preserve"><value>Visual editor</value></data>
+  <data name="CfgScoped" xml:space="preserve"><value>Only edit this mod’s sections</value></data>
+  <data name="CfgHint" xml:space="preserve"><value>Ctrl+Space: suggestions   ·   Ctrl+F: find   ·   Ctrl+S: save</value></data>
+  <data name="CfgAll" xml:space="preserve"><value>Full file: changes can affect all mods.</value></data>
+  <data name="CfgConfirm" xml:space="preserve"><value>This draft includes full-file edits. Save all changes to MelonPreferences.cfg, including changes outside this mod?</value></data>
+  <data name="CfgDiscard" xml:space="preserve"><value>Discard unsaved configuration changes?</value></data>
+  <data name="CfgConflict" xml:space="preserve"><value>The file or game path changed. Reopen the configuration before saving.</value></data>
+  <data name="CfgScopeError" xml:space="preserve"><value>Keep the original section headers in order. Switch to full file mode to change sections.</value></data>
+  <data name="CfgInvalid" xml:space="preserve"><value>TOML error at line {0}, column {1}: {2}</value></data>
+  <data name="CfgDirty" xml:space="preserve"><value>Unsaved changes</value></data>
+  <data name="CfgMissing" xml:space="preserve"><value>No matching section. Uncheck the filter to edit the full file.</value></data>
+  <data name="CfgInvalidFile" xml:space="preserve"><value>Cannot isolate sections in invalid TOML. Open the full file to repair it.</value></data>
 </root>

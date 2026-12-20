@@ -22,7 +22,7 @@ public interface INetworkService
     Task<ModI18nManager> GetModI18nConfigAsync(string url, bool forceRefresh = false);
     Task<List<GitHubRelease>> GetGitHubReleasesAsync(string repoOwner, string repoName, bool forceRefresh = false);
     /// <summary>
-    /// 只取最新版本（Tag + 发布时间），优先走不受API限额的Releases订阅源，失败再回退API
+    /// 按 Mod 设置获取最新版本，优先使用网页来源，失败再回退 API
     /// </summary>
     Task<GitHubRelease?> GetLatestGitHubReleaseAsync(string repoOwner, string repoName, bool forceRefresh = false);
     /// <summary>
@@ -643,6 +643,24 @@ public class NetworkService : INetworkService
                         SpeedBytesPerSecond = 0
                     });
                     return downloadData;
+                }
+                catch (OperationCanceledException oce) when (!cancellationToken.IsCancellationRequested)
+                {
+                    // 网络原因触发的假取消（如代理连通性测试超时、连接重置等），非用户操作
+                    // 转换为 HttpRequestException 参与重试逻辑，避免绕过所有重试直接报"已取消"
+                    lastException = new HttpRequestException($"连接中断: {oce.Message}", oce);
+
+                    if (candidateUrl != url)
+                    {
+                        _loggingService.LogWarning(Strings.GitHubProxyFailed, oce.Message, url);
+                    }
+
+                    var isLastCandidate = candidateUrl == candidateUrls.Last();
+                    var isLastAttempt = attempt == DownloadRetryAttempts;
+                    if (!isLastAttempt || !isLastCandidate)
+                    {
+                        _loggingService.LogWarning("DownloadAttemptRetrying", attempt, DownloadRetryAttempts, downloadTargetName, oce.Message);
+                    }
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
@@ -1643,18 +1661,19 @@ public class NetworkService : INetworkService
 
     public async Task<GitHubRelease?> GetLatestGitHubReleaseAsync(string repoOwner, string repoName, bool forceRefresh = false)
     {
+        var includePrereleases = _settingsService.Settings.IncludeModPrereleases;
         if (!forceRefresh)
         {
-            var cached = await ReadLatestReleaseCacheAsync(repoOwner, repoName);
+            var cached = await ReadLatestReleaseCacheAsync(repoOwner, repoName, includePrereleases);
             if (cached.Found)
                 return cached.Release;
         }
 
         var routes = GetWebSourceRoutes();
 
-        // 1. Releases 订阅源（releases.atom）：不占API额度，带发布时间
+        // 订阅源不提供预发布标记，仅在允许预发布版时使用
         //    按线路依次尝试（所选代理 → 其他代理 → 直连，或 直连 → 代理），某条线路被墙/被代理拦截就换下一条
-        if (IsWebSourceEnabled("feed"))
+        if (includePrereleases && IsWebSourceEnabled("feed"))
         {
             foreach (var route in routes.Where(r => IsWebSourceRouteUsable("feed", r)))
             {
@@ -1665,14 +1684,14 @@ public class NetworkService : INetworkService
                 RecordWebSourceResult("feed", route, fromFeed.Success);
                 if (fromFeed.Success)
                 {
-                    await SaveLatestReleaseCacheAsync(repoOwner, repoName, fromFeed.Release);
+                    await SaveLatestReleaseCacheAsync(repoOwner, repoName, fromFeed.Release, includePrereleases);
                     return fromFeed.Release;
                 }
             }
         }
 
-        // 2. releases/latest 跳转：同样不占额度，但只有Tag（不含预发布版和日期）
-        if (IsWebSourceEnabled("latest"))
+        // releases/latest 只返回正式版，不能用于包含预发布版的查询
+        if (!includePrereleases && IsWebSourceEnabled("latest"))
         {
             foreach (var route in routes.Where(r => IsWebSourceRouteUsable("latest", r)))
             {
@@ -1683,15 +1702,15 @@ public class NetworkService : INetworkService
                 RecordWebSourceResult("latest", route, fromRedirect != null);
                 if (fromRedirect != null)
                 {
-                    await SaveLatestReleaseCacheAsync(repoOwner, repoName, fromRedirect);
+                    await SaveLatestReleaseCacheAsync(repoOwner, repoName, fromRedirect, includePrereleases);
                     return fromRedirect;
                 }
             }
         }
 
-        // 3. 最后才用API（非强制刷新时会先读7天的完整缓存）
+        // 最后才用API（非强制刷新时会先读7天的完整缓存）
         var releases = await GetGitHubReleasesAsync(repoOwner, repoName, forceRefresh);
-        return releases.FirstOrDefault();
+        return releases.FirstOrDefault(r => includePrereleases || !r.PreRelease);
     }
 
     /// <summary>
@@ -1819,7 +1838,7 @@ public class NetworkService : INetworkService
     }
 
     /// <summary>
-    /// 读 releases/latest 跳转后的地址拿Tag（订阅源失败时的备用）
+    /// 读 releases/latest 跳转后的地址拿Tag（仅正式版）
     /// </summary>
     private async Task<GitHubRelease?> TryGetLatestReleaseFromRedirectAsync(string repoOwner, string repoName, string route)
     {
@@ -1960,9 +1979,9 @@ public class NetworkService : INetworkService
         public string? Content { get; set; }
     }
 
-    private string GetLatestReleaseCachePath(string repoOwner, string repoName)
+    private string GetLatestReleaseCachePath(string repoOwner, string repoName, bool includePrereleases)
     {
-        var cacheDir = Path.Combine(_settingsService.AppDataPath, "cache", "github_latest");
+        var cacheDir = Path.Combine(_settingsService.AppDataPath, "cache", "github_latest", includePrereleases ? "all" : "stable");
         Directory.CreateDirectory(cacheDir);
         return Path.Combine(cacheDir, $"{SanitizeFileName(repoOwner)}_{SanitizeFileName(repoName)}.json");
     }
@@ -1974,11 +1993,11 @@ public class NetworkService : INetworkService
         public GitHubRelease? Release { get; set; }
     }
 
-    private async Task<(bool Found, GitHubRelease? Release)> ReadLatestReleaseCacheAsync(string repoOwner, string repoName)
+    private async Task<(bool Found, GitHubRelease? Release)> ReadLatestReleaseCacheAsync(string repoOwner, string repoName, bool includePrereleases)
     {
         try
         {
-            var path = GetLatestReleaseCachePath(repoOwner, repoName);
+            var path = GetLatestReleaseCachePath(repoOwner, repoName, includePrereleases);
             if (!File.Exists(path))
                 return (false, null);
 
@@ -1994,12 +2013,12 @@ public class NetworkService : INetworkService
         }
     }
 
-    private async Task SaveLatestReleaseCacheAsync(string repoOwner, string repoName, GitHubRelease? release)
+    private async Task SaveLatestReleaseCacheAsync(string repoOwner, string repoName, GitHubRelease? release, bool includePrereleases)
     {
         try
         {
             var entry = new LatestReleaseCacheEntry { CachedAt = DateTime.Now, Release = release };
-            await File.WriteAllTextAsync(GetLatestReleaseCachePath(repoOwner, repoName), JsonConvert.SerializeObject(entry, Formatting.Indented));
+            await File.WriteAllTextAsync(GetLatestReleaseCachePath(repoOwner, repoName, includePrereleases), JsonConvert.SerializeObject(entry, Formatting.Indented));
         }
         catch (Exception ex)
         {
@@ -2114,7 +2133,8 @@ public class NetworkService : INetworkService
             await File.WriteAllTextAsync(cacheFile, json);
 
             // 完整列表是最新信息，同步更新最新版本缓存
-            await SaveLatestReleaseCacheAsync(repoOwner, repoName, releases.FirstOrDefault());
+            await SaveLatestReleaseCacheAsync(repoOwner, repoName, releases.FirstOrDefault(), includePrereleases: true);
+            await SaveLatestReleaseCacheAsync(repoOwner, repoName, releases.FirstOrDefault(r => !r.PreRelease), includePrereleases: false);
         }
         catch (Exception ex)
         {

@@ -157,6 +157,10 @@
                             </Button>
                         </Grid>
 
+                        <CheckBox Margin="0,0,0,14"
+                                  IsChecked="{Binding IncludeModPrereleases}"
+                                  Content="{x:Static resources:Strings.IncludeModPrereleases}"/>
+
                         <WrapPanel Margin="0,0,0,8">
                             <Button Content="{x:Static resources:Strings.CheckForUpdates}"
                                     Command="{Binding CheckForAppUpdatesCommand}"

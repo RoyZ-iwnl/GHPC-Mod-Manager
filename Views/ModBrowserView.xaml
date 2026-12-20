@@ -16,7 +16,8 @@
         <converters:StringToVisibilityConverter x:Key="StrToVis"/>
         <converters:GameVersionMatchBrushConverter x:Key="GameVersionMatchBrush"/>
         <converters:GameVersionMatchBoolConverter x:Key="GameVersionMatchBool"/>
-        <converters:ResponsiveCardWidthConverter x:Key="ResponsiveCardWidthConverter"/>
+        <converters:ResponsiveColumnCountConverter x:Key="ColumnCount"/>
+        <converters:ModRowsConverter x:Key="ModRows"/>
         <converters:CollectionSummaryConverter x:Key="CollectionSummaryConverter"/>
 
         <Style x:Key="DenseBrowserCardStyle" TargetType="Border" BasedOn="{StaticResource PageSectionCardStyle}">
@@ -267,199 +268,221 @@
                 </StackPanel>
             </Border>
 
-            <ScrollViewer x:Name="ResultsScrollViewer"
-                          Style="{StaticResource AppScrollViewerStyle}"
-                          VerticalScrollBarVisibility="Auto"
-                          HorizontalScrollBarVisibility="Disabled"
-                          Visibility="{Binding FilteredMods.Count, Converter={StaticResource BoolToVis}}">
-                <ItemsControl ItemsSource="{Binding FilteredMods}"
-                              Width="{Binding ElementName=ResultsScrollViewer, Path=ViewportWidth}"
-                              Margin="0,0,-12,0">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel/>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border Margin="0,0,12,16"
-                                    VerticalAlignment="Top"
-                                    Style="{StaticResource DenseBrowserCardStyle}">
-                                <Border.Width>
-                                    <MultiBinding Converter="{StaticResource ResponsiveCardWidthConverter}">
-                                        <Binding ElementName="ResultsScrollViewer" Path="ViewportWidth"/>
-                                    </MultiBinding>
-                                </Border.Width>
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="*"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
+            <!-- 按行虚拟化，滚动时复用可见区域附近的卡片 -->
+            <ItemsControl x:Name="Results"
+                          Visibility="{Binding FilteredMods.Count, Converter={StaticResource BoolToVis}}"
+                          Tag="{Binding ActualWidth, RelativeSource={RelativeSource Self}, Converter={StaticResource ColumnCount}}"
+                          VirtualizingPanel.IsVirtualizing="True"
+                          VirtualizingPanel.VirtualizationMode="Recycling"
+                          VirtualizingPanel.ScrollUnit="Pixel"
+                          VirtualizingPanel.CacheLength="1,1"
+                          VirtualizingPanel.CacheLengthUnit="Item">
+                <ItemsControl.ItemsSource>
+                    <MultiBinding Converter="{StaticResource ModRows}">
+                        <Binding Path="FilteredMods"/>
+                        <Binding RelativeSource="{RelativeSource Self}" Path="Tag"/>
+                    </MultiBinding>
+                </ItemsControl.ItemsSource>
+                <ItemsControl.Template>
+                    <ControlTemplate TargetType="ItemsControl">
+                        <ScrollViewer Style="{StaticResource AppScrollViewerStyle}"
+                                      CanContentScroll="True"
+                                      VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled">
+                            <ItemsPresenter/>
+                        </ScrollViewer>
+                    </ControlTemplate>
+                </ItemsControl.Template>
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <ItemsControl ItemsSource="{Binding}" Margin="0,0,-12,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1" Columns="{Binding Tag, RelativeSource={RelativeSource AncestorType=ItemsControl, AncestorLevel=2}}"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="0,0,12,16"
+                                            VerticalAlignment="Top"
+                                            Style="{StaticResource DenseBrowserCardStyle}">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="*"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
 
-                                    <!-- 行1: 标题（左）+ 状态徽章 + 版本信息（右） -->
-                                    <DockPanel Grid.Row="0" Margin="0,0,0,6" LastChildFill="True">
-                                        <StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Top" MinWidth="140">
-                                            <WrapPanel HorizontalAlignment="Right">
-                                                <Border Style="{DynamicResource BrowserBadgeBorderStyle}"
-                                                        Background="{DynamicResource SuccessContainerBrush}"
-                                                        BorderBrush="{DynamicResource SuccessBrush}"
-                                                        Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}">
-                                                    <TextBlock Text="{x:Static resources:Strings.Installed}"
-                                                               Style="{StaticResource BrowserBadgeTextStyle}"
-                                                               Foreground="{DynamicResource OnSuccessBrush}"/>
-                                                </Border>
-                                                <Border Style="{DynamicResource BrowserBadgeBorderStyle}"
-                                                        Background="{DynamicResource ErrorContainerBrush}"
-                                                        BorderBrush="{DynamicResource ErrorBrush}"
-                                                        Visibility="{Binding IsDelisted, Converter={StaticResource BoolToVis}}">
-                                                    <TextBlock Text="{x:Static resources:Strings.DelistedBadge}"
-                                                               Style="{StaticResource BrowserBadgeTextStyle}"
-                                                               Foreground="{DynamicResource OnErrorContainerBrush}"/>
-                                                </Border>
-                                            </WrapPanel>
-                                            <!-- 版本信息：右上角显示最新版本和更新日期 -->
-                                            <TextBlock Text="{Binding LatestVersionWithDate}"
-                                                       Style="{StaticResource BrowserInfoBadgeTextStyle}"
-                                                       Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                                                       HorizontalAlignment="Right"
-                                                       Margin="0,4,0,0"
-                                                       Visibility="{Binding LatestVersionWithDate, Converter={StaticResource StrToVis}}"/>
-                                        </StackPanel>
-                                        <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top">
-                                            <Button Padding="0"
-                                                    Background="Transparent"
-                                                    BorderThickness="0"
-                                                    HorizontalAlignment="Left"
-                                                    Style="{DynamicResource TextButtonStyle}"
-                                                    Command="{Binding DataContext.NavigateToDetailCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}">
-                                                <TextBlock Text="{Binding DisplayName}"
-                                                           FontSize="{DynamicResource TitleMedium}"
-                                                           FontWeight="SemiBold"
-                                                           TextWrapping="Wrap"
-                                                           Foreground="{DynamicResource OnSurfaceBrush}"/>
-                                            </Button>
-                                            <!-- 作者名，仅在有值时显示 -->
-                                            <TextBlock Text="{Binding Config.Author}"
-                                                       Style="{StaticResource MonoMetaValueTextStyle}"
-                                                       Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                                                       Margin="0,2,0,0"
-                                                       Visibility="{Binding Config.Author, Converter={StaticResource StrToVis}}"/>
-                                        </StackPanel>
-                                    </DockPanel>
-
-                                    <!-- 行2: 描述文字（弹性区） -->
-                                    <TextBlock Grid.Row="1"
-                                               Text="{Binding LocalizedDescription}"
-                                               Style="{StaticResource BrowserDescriptionTextStyle}"
-                                               Visibility="{Binding LocalizedDescription, Converter={StaticResource StrToVis}}"/>
-
-                                    <!-- 行3: 底部栏 — 版本徽章（左）+ 操作按钮（右） -->
-                                    <DockPanel Grid.Row="2" Margin="0,10,0,0" LastChildFill="True">
-                                        <!-- 右侧：操作按钮，横向排列，最多同时显示2个 -->
-                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                                            <!-- ViewDetails 始终显示 -->
-                                            <Button Content="{x:Static resources:Strings.ViewDetails}"
-                                                    Command="{Binding DataContext.NavigateToDetailCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}"
-                                                    Margin="8,0,0,0"
-                                                    Padding="12,7"
-                                                    MinHeight="32"
-                                                    FontSize="{DynamicResource LabelMedium}"
-                                                    Style="{DynamicResource OutlinedButtonStyle}"/>
-                                            <!-- 主操作按钮，四选一，通过 Visibility 切换 -->
-                                            <Button Content="{x:Static resources:Strings.Install}"
-                                                    Command="{Binding DataContext.InstallModCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}"
-                                                    Margin="8,0,0,0"
-                                                    Padding="12,7"
-                                                    MinHeight="32"
-                                                    FontSize="{DynamicResource LabelMedium}"
-                                                    Style="{DynamicResource FilledButtonStyle}"
-                                                    Visibility="{Binding CanInstallFresh, Converter={StaticResource BoolToVis}}"/>
-                                            <Button Content="{x:Static resources:Strings.Update}"
-                                                    Command="{Binding DataContext.InstallModCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}"
-                                                    Margin="8,0,0,0"
-                                                    Padding="12,7"
-                                                    MinHeight="32"
-                                                    FontSize="{DynamicResource LabelMedium}"
-                                                    Style="{DynamicResource FilledButtonStyle}"
-                                                    Visibility="{Binding CanUpdate, Converter={StaticResource BoolToVis}}"/>
-                                            <Button Content="{x:Static resources:Strings.QuickReinstall}"
-                                                    Command="{Binding DataContext.InstallModCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}"
-                                                    Margin="8,0,0,0"
-                                                    Padding="12,7"
-                                                    MinHeight="32"
-                                                    FontSize="{DynamicResource LabelMedium}"
-                                                    Style="{DynamicResource OutlinedButtonStyle}"
-                                                    Visibility="{Binding CanQuickReinstall, Converter={StaticResource BoolToVis}}"/>
-                                            <Button Content="{Binding DataContext.RedownloadReinstallText, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    Command="{Binding DataContext.RedownloadInstallCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}"
-                                                    Margin="8,0,0,0"
-                                                    Padding="12,7"
-                                                    MinHeight="32"
-                                                    FontSize="{DynamicResource LabelMedium}"
-                                                    Style="{DynamicResource FilledButtonStyle}"
-                                                    Visibility="{Binding CanQuickReinstall, Converter={StaticResource BoolToVis}}"/>
-                                        </StackPanel>
-                                        <!-- 左侧：游戏版本徽章 + Tags -->
-                                        <StackPanel VerticalAlignment="Center">
-                                            <ItemsControl ItemsSource="{Binding SupportedGameVersions}"
-                                                          VerticalAlignment="Center"
-                                                          Visibility="{Binding SupportedGameVersions.Count, Converter={StaticResource BoolToVis}}">
-                                                <ItemsControl.ItemsPanel>
-                                                    <ItemsPanelTemplate>
-                                                        <WrapPanel VerticalAlignment="Center"/>
-                                                    </ItemsPanelTemplate>
-                                                </ItemsControl.ItemsPanel>
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate>
-                                                        <Border Style="{DynamicResource BrowserBadgeBorderStyle}">
-                                                            <Border.Background>
-                                                                <MultiBinding Converter="{StaticResource GameVersionMatchBrush}">
-                                                                    <Binding/>
-                                                                    <Binding Path="DataContext.CurrentGameVersion"
-                                                                             RelativeSource="{RelativeSource AncestorType=UserControl}"/>
-                                                                </MultiBinding>
-                                                            </Border.Background>
-                                                            <TextBlock Text="{Binding}"
-                                                                       Style="{DynamicResource GameVersionBadgeTextStyle}"/>
+                                            <!-- 行1: 标题（左）+ 状态徽章 + 版本信息（右） -->
+                                            <DockPanel Grid.Row="0" Margin="0,0,0,6" LastChildFill="True">
+                                                <StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Top" MinWidth="140">
+                                                    <WrapPanel HorizontalAlignment="Right">
+                                                        <Border Style="{DynamicResource BrowserBadgeBorderStyle}"
+                                                                Background="{DynamicResource SuccessContainerBrush}"
+                                                                BorderBrush="{DynamicResource SuccessBrush}"
+                                                                Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}">
+                                                            <TextBlock Text="{x:Static resources:Strings.Installed}"
+                                                                       Style="{StaticResource BrowserBadgeTextStyle}"
+                                                                       Foreground="{DynamicResource OnSuccessBrush}"/>
                                                         </Border>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-                                            <ItemsControl ItemsSource="{Binding LocalizedTags}"
-                                                          VerticalAlignment="Center"
-                                                          Visibility="{Binding LocalizedTags.Count, Converter={StaticResource BoolToVis}}">
-                                                <ItemsControl.ItemsPanel>
-                                                    <ItemsPanelTemplate>
-                                                        <WrapPanel VerticalAlignment="Center"/>
-                                                    </ItemsPanelTemplate>
-                                                </ItemsControl.ItemsPanel>
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate>
-                                                        <Border Style="{DynamicResource BrowserInfoBadgeBorderStyle}"
-                                                                Background="{DynamicResource SecondaryContainerBrush}"
-                                                                BorderBrush="{DynamicResource SecondaryBrush}">
-                                                            <TextBlock Text="{Binding}"
-                                                                       Style="{StaticResource BrowserInfoBadgeTextStyle}"
-                                                                       Foreground="{DynamicResource OnSecondaryContainerBrush}"/>
+                                                        <Border Style="{DynamicResource BrowserBadgeBorderStyle}"
+                                                                Background="{DynamicResource ErrorContainerBrush}"
+                                                                BorderBrush="{DynamicResource ErrorBrush}"
+                                                                Visibility="{Binding IsDelisted, Converter={StaticResource BoolToVis}}">
+                                                            <TextBlock Text="{x:Static resources:Strings.DelistedBadge}"
+                                                                       Style="{StaticResource BrowserBadgeTextStyle}"
+                                                                       Foreground="{DynamicResource OnErrorContainerBrush}"/>
                                                         </Border>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-                                        </StackPanel>
-                                    </DockPanel>
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
+                                                    </WrapPanel>
+                                                    <!-- 版本信息：右上角显示最新版本和更新日期 -->
+                                                    <TextBlock Text="{Binding LatestVersionWithDate}"
+                                                               Style="{StaticResource BrowserInfoBadgeTextStyle}"
+                                                               Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                                               HorizontalAlignment="Right"
+                                                               Margin="0,4,0,0"
+                                                               Visibility="{Binding LatestVersionWithDate, Converter={StaticResource StrToVis}}"/>
+                                                </StackPanel>
+                                                <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top">
+                                                    <Button Padding="0"
+                                                            Background="Transparent"
+                                                            BorderThickness="0"
+                                                            HorizontalAlignment="Left"
+                                                            Style="{DynamicResource TextButtonStyle}"
+                                                            Command="{Binding DataContext.NavigateToDetailCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}">
+                                                        <TextBlock Text="{Binding DisplayName}"
+                                                                   FontSize="{DynamicResource TitleMedium}"
+                                                                   FontWeight="SemiBold"
+                                                                   TextWrapping="Wrap"
+                                                                   Foreground="{DynamicResource OnSurfaceBrush}"/>
+                                                    </Button>
+                                                    <!-- 作者名，仅在有值时显示 -->
+                                                    <TextBlock Text="{Binding Config.Author}"
+                                                               Style="{StaticResource MonoMetaValueTextStyle}"
+                                                               Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                                               Margin="0,2,0,0"
+                                                               Visibility="{Binding Config.Author, Converter={StaticResource StrToVis}}"/>
+                                                </StackPanel>
+                                            </DockPanel>
+
+                                            <!-- 行2: 描述文字（弹性区） -->
+                                            <TextBlock Grid.Row="1"
+                                                       Text="{Binding LocalizedDescription}"
+                                                       Style="{StaticResource BrowserDescriptionTextStyle}"
+                                                       Visibility="{Binding LocalizedDescription, Converter={StaticResource StrToVis}}"/>
+
+                                            <!-- 行3: 底部栏 — 版本徽章（左）+ 操作按钮（右） -->
+                                            <DockPanel Grid.Row="2" Margin="0,10,0,0" LastChildFill="True">
+                                                <!-- 右侧：操作按钮，横向排列，最多同时显示2个 -->
+                                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <!-- ViewDetails 始终显示 -->
+                                                    <Button Content="{x:Static resources:Strings.ViewDetails}"
+                                                            Command="{Binding DataContext.NavigateToDetailCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Margin="8,0,0,0"
+                                                            Padding="12,7"
+                                                            MinHeight="32"
+                                                            FontSize="{DynamicResource LabelMedium}"
+                                                            Style="{DynamicResource OutlinedButtonStyle}"/>
+                                                    <!-- 主操作按钮，四选一，通过 Visibility 切换 -->
+                                                    <Button Content="{x:Static resources:Strings.Install}"
+                                                            Command="{Binding DataContext.InstallModCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Margin="8,0,0,0"
+                                                            Padding="12,7"
+                                                            MinHeight="32"
+                                                            FontSize="{DynamicResource LabelMedium}"
+                                                            Style="{DynamicResource FilledButtonStyle}"
+                                                            Visibility="{Binding CanInstallFresh, Converter={StaticResource BoolToVis}}"/>
+                                                    <Button Content="{x:Static resources:Strings.Update}"
+                                                            Command="{Binding DataContext.InstallModCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Margin="8,0,0,0"
+                                                            Padding="12,7"
+                                                            MinHeight="32"
+                                                            FontSize="{DynamicResource LabelMedium}"
+                                                            Style="{DynamicResource FilledButtonStyle}"
+                                                            Visibility="{Binding CanUpdate, Converter={StaticResource BoolToVis}}"/>
+                                                    <Button Content="{x:Static resources:Strings.QuickReinstall}"
+                                                            Command="{Binding DataContext.InstallModCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Margin="8,0,0,0"
+                                                            Padding="12,7"
+                                                            MinHeight="32"
+                                                            FontSize="{DynamicResource LabelMedium}"
+                                                            Style="{DynamicResource OutlinedButtonStyle}"
+                                                            Visibility="{Binding CanQuickReinstall, Converter={StaticResource BoolToVis}}"/>
+                                                    <Button Content="{Binding DataContext.RedownloadReinstallText, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            Command="{Binding DataContext.RedownloadInstallCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Margin="8,0,0,0"
+                                                            Padding="12,7"
+                                                            MinHeight="32"
+                                                            FontSize="{DynamicResource LabelMedium}"
+                                                            Style="{DynamicResource FilledButtonStyle}"
+                                                            Visibility="{Binding CanQuickReinstall, Converter={StaticResource BoolToVis}}"/>
+                                                </StackPanel>
+                                                <!-- 左侧：游戏版本徽章 + Tags -->
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <ItemsControl ItemsSource="{Binding SupportedGameVersions}"
+                                                                  VerticalAlignment="Center"
+                                                                  Visibility="{Binding SupportedGameVersions.Count, Converter={StaticResource BoolToVis}}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <WrapPanel VerticalAlignment="Center"/>
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Border Style="{DynamicResource BrowserBadgeBorderStyle}">
+                                                                    <Border.Background>
+                                                                        <MultiBinding Converter="{StaticResource GameVersionMatchBrush}">
+                                                                            <Binding/>
+                                                                            <Binding Path="DataContext.CurrentGameVersion"
+                                                                                     RelativeSource="{RelativeSource AncestorType=UserControl}"/>
+                                                                        </MultiBinding>
+                                                                    </Border.Background>
+                                                                    <TextBlock Text="{Binding}"
+                                                                               Style="{DynamicResource GameVersionBadgeTextStyle}"/>
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <ItemsControl ItemsSource="{Binding LocalizedTags}"
+                                                                  VerticalAlignment="Center"
+                                                                  Visibility="{Binding LocalizedTags.Count, Converter={StaticResource BoolToVis}}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <WrapPanel VerticalAlignment="Center"/>
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Border Style="{DynamicResource BrowserInfoBadgeBorderStyle}"
+                                                                        Background="{DynamicResource SecondaryContainerBrush}"
+                                                                        BorderBrush="{DynamicResource SecondaryBrush}">
+                                                                    <TextBlock Text="{Binding}"
+                                                                               Style="{StaticResource BrowserInfoBadgeTextStyle}"
+                                                                               Foreground="{DynamicResource OnSecondaryContainerBrush}"/>
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
         </Grid>
     </Grid>
 </UserControl>
