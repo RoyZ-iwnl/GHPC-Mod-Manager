@@ -529,7 +529,7 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 检测到现有的 BepInEx 或翻译文件：{0}.
+        ///   Looks up a localized string similar to 检测到可能的加载器冲突：{0}.
         /// </summary>
         public static string BepInExDetectedLog {
             get {
@@ -538,7 +538,7 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 检测到游戏目录中存在 BepInEx 文件夹或 winhttp.dll。请手动删除之前安装的任何翻译插件和 BepInEx 框架后再继续。.
+        ///   Looks up a localized string similar to 检测到 BepInEx 文件夹，或 winhttp.dll 被其他加载器占用。请先检查现有安装，避免覆盖其他框架。.
         /// </summary>
         public static string BepInExDetectedMessage {
             get {
@@ -5603,6 +5603,15 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 检测到 MelonLoader 入口 {0}：{1}.
+        /// </summary>
+        public static string MelonLoaderProxyExists {
+            get {
+                return ResourceManager.GetString("MelonLoaderProxyExists", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to MelonLoader 版本列表加载失败，请检查网络连接后重试。.
         /// </summary>
         public static string MelonLoaderReleaseLoadWarning {
@@ -5675,7 +5684,7 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无法识别当前 MelonLoader 版本且无本地清单，无法自动卸载，请手动删除游戏目录下的 MelonLoader 文件夹和 version.dll.
+        ///   Looks up a localized string similar to 无法识别 MelonLoader 版本且未找到安装清单。请确认 MelonLoader 文件夹和对应的入口 DLL 后再手动卸载。.
         /// </summary>
         public static string MelonLoaderUninstallVersionUndetected {
             get {
@@ -10904,15 +10913,6 @@ namespace GHPC_Mod_Manager.Resources {
         public static string VersionCleanupStarting {
             get {
                 return ResourceManager.GetString("VersionCleanupStarting", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to version.dll 存在: {0}.
-        /// </summary>
-        public static string VersionDllExists {
-            get {
-                return ResourceManager.GetString("VersionDllExists", resourceCulture);
             }
         }
         

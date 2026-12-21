@@ -864,10 +864,10 @@
     <value>MelonLoader is not installed, will proceed to installation step.</value>
   </data>
   <data name="BepInExDetectedMessage" xml:space="preserve">
-    <value>Found BepInEx folder or winhttp.dll in the game directory. Please manually remove any previously installed translation plugins and the BepInEx framework before continuing.</value>
+    <value>BepInEx folder found or winhttp.dll is in use by another loader. Check the existing installation before continuing.</value>
   </data>
   <data name="BepInExDetectedLog" xml:space="preserve">
-    <value>Detected existing BepInEx or translation files in: {0}</value>
+    <value>Possible loader conflict in: {0}</value>
   </data>
   <data name="MelonLoaderInstalledButMissingDirs" xml:space="preserve">
     <value>MelonLoader is installed but missing key directories. Please run the game at least once to the main menu and exit to generate required files.</value>
@@ -1223,8 +1223,8 @@ Remove completely also deletes all of its backups.</value>
   <data name="MelonLoaderDirectoryExists" xml:space="preserve">
     <value>MelonLoader directory exists: {0}</value>
   </data>
-  <data name="VersionDllExists" xml:space="preserve">
-    <value>version.dll exists: {0}</value>
+  <data name="MelonLoaderProxyExists" xml:space="preserve">
+    <value>MelonLoader proxy {0} detected: {1}</value>
   </data>
   <data name="DobbyDllExists" xml:space="preserve">
     <value>dobby.dll exists: {0}</value>
@@ -1422,7 +1422,7 @@ Remove completely also deletes all of its backups.</value>
     <value>MelonLoader uninstalled successfully</value>
   </data>
   <data name="MelonLoaderUninstallVersionUndetected" xml:space="preserve">
-    <value>Cannot detect the installed MelonLoader version and no local manifest found. Please manually delete the MelonLoader folder and version.dll from the game directory.</value>
+    <value>Cannot detect the MelonLoader version or find its manifest. Check the MelonLoader folder and its proxy DLL before uninstalling manually.</value>
   </data>
   <data name="MelonLoaderDisabledOverlayHint" xml:space="preserve">
     <value>MelonLoader disabled</value>
