@@ -864,10 +864,10 @@
     <value>MelonLoader未安装，将进入安装步骤。</value>
   </data>
   <data name="BepInExDetectedMessage" xml:space="preserve">
-    <value>检测到游戏目录中存在 BepInEx 文件夹或 winhttp.dll。请手动删除之前安装的任何翻译插件和 BepInEx 框架后再继续。</value>
+    <value>检测到 BepInEx 文件夹，或 winhttp.dll 被其他加载器占用。请先检查现有安装，避免覆盖其他框架。</value>
   </data>
   <data name="BepInExDetectedLog" xml:space="preserve">
-    <value>检测到现有的 BepInEx 或翻译文件：{0}</value>
+    <value>检测到可能的加载器冲突：{0}</value>
   </data>
   <data name="MelonLoaderInstalledButMissingDirs" xml:space="preserve">
     <value>MelonLoader已安装，但缺少关键目录。请至少完整运行一次游戏至主菜单后退出，以便生成所需文件。</value>
@@ -1223,8 +1223,8 @@
   <data name="MelonLoaderDirectoryExists" xml:space="preserve">
     <value>MelonLoader 目录存在: {0}</value>
   </data>
-  <data name="VersionDllExists" xml:space="preserve">
-    <value>version.dll 存在: {0}</value>
+  <data name="MelonLoaderProxyExists" xml:space="preserve">
+    <value>检测到 MelonLoader 入口 {0}：{1}</value>
   </data>
   <data name="DobbyDllExists" xml:space="preserve">
     <value>dobby.dll 存在: {0}</value>
@@ -1422,7 +1422,7 @@
     <value>MelonLoader 已成功卸载</value>
   </data>
   <data name="MelonLoaderUninstallVersionUndetected" xml:space="preserve">
-    <value>无法识别当前 MelonLoader 版本且无本地清单，无法自动卸载，请手动删除游戏目录下的 MelonLoader 文件夹和 version.dll</value>
+    <value>无法识别 MelonLoader 版本且未找到安装清单。请确认 MelonLoader 文件夹和对应的入口 DLL 后再手动卸载。</value>
   </data>
   <data name="MelonLoaderDisabledOverlayHint" xml:space="preserve">
     <value>MelonLoader已临时禁用</value>

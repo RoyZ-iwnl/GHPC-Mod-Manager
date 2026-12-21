@@ -1253,20 +1253,10 @@ public partial class SettingsViewModel : ObservableObject
             var progress = new Progress<DownloadProgress>(p =>
                 _loggingService.LogInfo(Strings.InstallingMelonLoader + $" {p.ProgressPercentage:F1}% - {p.GetFormattedSpeed()}"));
 
-            // 已安装时先用当前版本ZIP建立索引并清理旧文件，再安装新版本
-            if (IsMelonLoaderInstalled && !string.IsNullOrEmpty(MelonLoaderInstalledVersion)
-                && MelonLoaderInstalledVersion != Strings.MelonLoaderNotDetected)
-            {
-                var uninstallOk = await _melonLoaderService.UninstallCurrentVersionAsync(
-                    gameRoot, MelonLoaderInstalledVersion, progress);
-                if (!uninstallOk)
-                {
-                    MessageDialogHelper.ShowError(Strings.MelonLoaderUninstallFailed, Strings.Error);
-                    return;
-                }
-            }
-
-            var success = await _melonLoaderService.InstallMelonLoaderAsync(gameRoot, SelectedMelonLoaderRelease.TagName, progress);
+            var replaceVersion = IsMelonLoaderInstalled && !string.IsNullOrEmpty(MelonLoaderInstalledVersion)
+                && MelonLoaderInstalledVersion != Strings.MelonLoaderNotDetected ? MelonLoaderInstalledVersion : null;
+            var success = await _melonLoaderService.InstallMelonLoaderAsync(gameRoot, SelectedMelonLoaderRelease.TagName,
+                progress, replaceVersion: replaceVersion);
             if (success)
             {
                 var installedVersion = SelectedMelonLoaderRelease.TagName;

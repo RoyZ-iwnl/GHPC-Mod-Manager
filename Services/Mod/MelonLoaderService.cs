@@ -9,14 +9,16 @@ namespace GHPC_Mod_Manager.Services.Mod;
 public interface IMelonLoaderService
 {
     Task<bool> IsMelonLoaderInstalledAsync(string gameRootPath);
+    /// <summary>检查 BepInEx 目录或其他框架占用的 winhttp.dll</summary>
+    Task<bool> HasBepInExConflictAsync(string gameRootPath);
     Task<bool> AreMelonLoaderDirectoriesCreatedAsync(string gameRootPath);
     Task<List<GitHubRelease>> GetMelonLoaderReleasesAsync();
-    Task<bool> InstallMelonLoaderAsync(string gameRootPath, string version, IProgress<DownloadProgress>? progress = null, bool useDownloadQueue = true);
+    Task<bool> InstallMelonLoaderAsync(string gameRootPath, string version, IProgress<DownloadProgress>? progress = null, bool useDownloadQueue = true, string? replaceVersion = null);
     /// <summary>从 MelonLoader/Latest.log 解析当前安装版本号</summary>
     Task<string?> GetInstalledVersionAsync(string gameRootPath);
-    /// <summary>禁用 MelonLoader（重命名 version.dll）</summary>
+    /// <summary>禁用 MelonLoader（重命名入口 DLL）</summary>
     Task<bool> DisableMelonLoaderAsync(string gameRootPath);
-    /// <summary>启用 MelonLoader（还原 version.dll）</summary>
+    /// <summary>启用 MelonLoader（还原入口 DLL）</summary>
     Task<bool> EnableMelonLoaderAsync(string gameRootPath);
     /// <summary>检查 MelonLoader 是否被禁用</summary>
     bool IsMelonLoaderDisabled(string gameRootPath);
@@ -51,15 +53,12 @@ public class MelonLoaderService : IMelonLoaderService
                     return false;
 
                 var melonLoaderDir = Path.Combine(gameRootPath, "MelonLoader");
-                var versionDll = Path.Combine(gameRootPath, "version.dll");
-                var dobbyDll = Path.Combine(gameRootPath, "dobby.dll");
-                var disabledDll = Path.Combine(gameRootPath, DisabledDllName);
+                var hasProxyDll = FindActiveProxyDll(gameRootPath) != null
+                    || FindDisabledProxyDll(gameRootPath) != null;
 
                 var hasMelonLoaderDir = Directory.Exists(melonLoaderDir);
-                // 禁用状态下 version.dll 被重命名为 version.dllGHPCMM，仍应识别为已安装
-                var hasVersionDll = File.Exists(versionDll) || File.Exists(dobbyDll) || File.Exists(disabledDll);
-
-                return hasMelonLoaderDir && hasVersionDll;
+                // 禁用状态下入口 DLL 被重命名为 {dll}GHPCMM，仍应识别为已安装
+                return hasMelonLoaderDir && hasProxyDll;
             }
             catch (Exception ex)
             {
@@ -101,7 +100,7 @@ public class MelonLoaderService : IMelonLoaderService
         }
     }
 
-    public async Task<bool> InstallMelonLoaderAsync(string gameRootPath, string version, IProgress<DownloadProgress>? progress = null, bool useDownloadQueue = true)
+    public async Task<bool> InstallMelonLoaderAsync(string gameRootPath, string version, IProgress<DownloadProgress>? progress = null, bool useDownloadQueue = true, string? replaceVersion = null)
     {
         try
         {
@@ -167,6 +166,7 @@ public class MelonLoaderService : IMelonLoaderService
             
             _loggingService.LogInfo(Strings.FileVerificationSuccess, fileInfo.Length);
 
+            string? packageProxy;
             try
             {
                 using (var archive = ZipFile.OpenRead(tempFile))
@@ -178,6 +178,22 @@ public class MelonLoaderService : IMelonLoaderService
                         _loggingService.LogError(Strings.ZipFileEmpty);
                         return false;
                     }
+
+                    // 先检查目标入口，再卸载旧版本，避免冲突时破坏现有安装
+                    packageProxy = ProxyDllCandidates.FirstOrDefault(name => archive.Entries.Any(entry =>
+                        string.Equals(entry.FullName, name, StringComparison.OrdinalIgnoreCase)));
+                    if (packageProxy == null)
+                    {
+                        _loggingService.LogError(Strings.MelonLoaderInstallVerificationFailed);
+                        return false;
+                    }
+                    if (packageProxy == "winhttp.dll" && await HasBepInExConflictAsync(gameRootPath))
+                    {
+                        _loggingService.LogError(Strings.BepInExDetectedMessage);
+                        return false;
+                    }
+                    if (replaceVersion != null && !await UninstallCurrentVersionAsync(gameRootPath, replaceVersion, progress))
+                        return false;
 
                     // 收集文件列表，安装后保存为 manifest
                     var installedFiles = new List<string>();
@@ -224,29 +240,29 @@ public class MelonLoaderService : IMelonLoaderService
                 return false;
             }
 
+            finally
+            {
+                // 清理临时文件
+                try
+                {
+                    File.Delete(tempFile);
+                    _loggingService.LogInfo(Strings.TempFileDeleted);
+                }
+                catch (Exception cleanupEx)
+                {
+                    _loggingService.LogWarning(Strings.CleanupTempFileFailed, cleanupEx.Message);
+                }
+            }
+
             // 验证安装结果
             var melonLoaderDir = Path.Combine(gameRootPath, "MelonLoader");
-            var versionDll = Path.Combine(gameRootPath, "version.dll");
-            var dobbyDll = Path.Combine(gameRootPath, "dobby.dll");
-            
+            var proxyFound = IsLoaderProxy(Path.Combine(gameRootPath, packageProxy));
             _loggingService.LogInfo(Strings.VerifyingInstallationResult);
             _loggingService.LogInfo(Strings.MelonLoaderDirectoryExists, Directory.Exists(melonLoaderDir));
-            _loggingService.LogInfo(Strings.VersionDllExists, File.Exists(versionDll));
-            _loggingService.LogInfo(Strings.DobbyDllExists, File.Exists(dobbyDll));
-
-            // 清理临时文件
-            try
-            {
-                File.Delete(tempFile);
-                _loggingService.LogInfo(Strings.TempFileDeleted);
-            }
-            catch (Exception cleanupEx)
-            {
-                _loggingService.LogWarning(Strings.CleanupTempFileFailed, cleanupEx.Message);
-            }
+            _loggingService.LogInfo(Strings.MelonLoaderProxyExists, packageProxy, proxyFound);
 
             // 验证安装是否成功
-            var installSuccess = Directory.Exists(melonLoaderDir) && (File.Exists(versionDll) || File.Exists(dobbyDll));
+            var installSuccess = Directory.Exists(melonLoaderDir) && proxyFound;
             
             if (installSuccess)
             {
@@ -365,14 +381,14 @@ public class MelonLoaderService : IMelonLoaderService
                 if (targetRelease == null)
                 {
                     _loggingService.LogWarning(Strings.MelonLoaderCurrentVersionAssetNotFound, currentVersion);
-                    return true;
+                    return false;
                 }
 
                 var asset = targetRelease.Assets.FirstOrDefault(a => a.Name.Contains("MelonLoader.x64.zip"));
                 if (asset == null)
                 {
                     _loggingService.LogWarning(Strings.MelonLoaderCurrentVersionAssetNotFound, currentVersion);
-                    return true;
+                    return false;
                 }
 
                 _loggingService.LogInfo(Strings.MelonLoaderDownloadingIndexZip);
@@ -402,6 +418,15 @@ public class MelonLoaderService : IMelonLoaderService
                 }
 
                 try { File.Delete(indexZipPath); } catch { }
+            }
+
+            // 仅处理清单中的入口，兼容已禁用时的文件名。其他框架可能已替换同名文件。
+            foreach (var dll in ProxyDllCandidates)
+            {
+                var path = Path.Combine(gameRootPath, dll);
+                if (!filesToDelete.Contains(path, StringComparer.OrdinalIgnoreCase)) continue;
+                if (!IsLoaderProxy(path)) filesToDelete.RemoveAll(f => f.Equals(path, StringComparison.OrdinalIgnoreCase));
+                if (IsLoaderProxy(path + DisabledDllSuffix)) filesToDelete.Add(path + DisabledDllSuffix);
             }
 
             // 按索引删除文件
@@ -464,7 +489,46 @@ public class MelonLoaderService : IMelonLoaderService
         }
     }
 
-    private const string DisabledDllName = "version.dllGHPCMM";
+    // v0.7.3 及更早用 version.dll，v0.7.4 起改为 winhttp.dll；dobby.dll 是旧版兼容项
+    private static readonly string[] ProxyDllCandidates = ["winhttp.dll", "version.dll", "dobby.dll"];
+    private const string DisabledDllSuffix = "GHPCMM";
+
+    // winhttp.dll 也可能属于 BepInEx，不能仅凭文件名或残留目录判断
+    private static bool IsLoaderProxy(string path)
+    {
+        if (!File.Exists(path)) return false;
+        var name = Path.GetFileName(path);
+        if (!name.Equals("winhttp.dll", StringComparison.OrdinalIgnoreCase) &&
+            !name.Equals("winhttp.dll" + DisabledDllSuffix, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        var info = System.Diagnostics.FileVersionInfo.GetVersionInfo(path);
+        return string.Equals(info.ProductName, "MelonLoader.Bootstrap", StringComparison.OrdinalIgnoreCase);
+    }
+
+    public Task<bool> HasBepInExConflictAsync(string gameRootPath) => Task.Run(() =>
+    {
+        try
+        {
+            var path = Path.Combine(gameRootPath, "winhttp.dll");
+            return Directory.Exists(Path.Combine(gameRootPath, "BepInEx")) || (File.Exists(path) && !IsLoaderProxy(path));
+        }
+        catch (Exception ex)
+        {
+            _loggingService.LogError(ex, Strings.MelonLoaderCheckError);
+            return true;
+        }
+    });
+
+    /// <summary>返回游戏根目录下实际存在的入口 DLL 文件名，找不到返回 null</summary>
+    private static string? FindActiveProxyDll(string gameRootPath) =>
+        ProxyDllCandidates.FirstOrDefault(dll => IsLoaderProxy(Path.Combine(gameRootPath, dll)));
+
+    /// <summary>返回游戏根目录下实际存在的"已禁用"入口 DLL 文件名，找不到返回 null</summary>
+    private static string? FindDisabledProxyDll(string gameRootPath) =>
+        ProxyDllCandidates
+            .Select(dll => dll + DisabledDllSuffix)
+            .FirstOrDefault(dll => IsLoaderProxy(Path.Combine(gameRootPath, dll)));
 
     public async Task<bool> UninstallMelonLoaderAsync(string gameRootPath, IProgress<DownloadProgress>? progress = null)
     {
@@ -485,24 +549,6 @@ public class MelonLoaderService : IMelonLoaderService
             var version = currentVersion ?? manifest!.Version;
             var ok = await UninstallCurrentVersionAsync(gameRootPath, version, progress);
             if (!ok) return false;
-
-            // 清理入口DLL（禁用状态下被重命名的也要一并删除）
-            foreach (var dll in new[] { "version.dll", DisabledDllName, "dobby.dll" })
-            {
-                var dllPath = Path.Combine(gameRootPath, dll);
-                try
-                {
-                    if (File.Exists(dllPath))
-                    {
-                        File.Delete(dllPath);
-                        _loggingService.LogInfo(Strings.MelonLoaderDeletingFile, dll);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    _loggingService.LogWarning(Strings.FileExtractionFailed, dllPath, ex.Message);
-                }
-            }
 
             // 自底向上清理因文件删除而产生的空目录
             CleanupEmptyDirectories(gameRootPath);
@@ -570,7 +616,15 @@ public class MelonLoaderService : IMelonLoaderService
 
     public bool IsMelonLoaderDisabled(string gameRootPath)
     {
-        return File.Exists(Path.Combine(gameRootPath, DisabledDllName));
+        try
+        {
+            return Directory.Exists(Path.Combine(gameRootPath, "MelonLoader")) && FindDisabledProxyDll(gameRootPath) != null;
+        }
+        catch (Exception ex)
+        {
+            _loggingService.LogError(ex, Strings.MelonLoaderCheckError);
+            return false;
+        }
     }
 
     public async Task<string?> GetCurrentGameVersionAsync(string gameRootPath)
@@ -647,10 +701,12 @@ public class MelonLoaderService : IMelonLoaderService
         {
             try
             {
-                var src = Path.Combine(gameRootPath, "version.dll");
-                var dst = Path.Combine(gameRootPath, DisabledDllName);
-                if (!File.Exists(src)) return false;
-                File.Move(src, dst, overwrite: true);
+                // 找到实际存在的入口DLL（v0.7.4 是 winhttp.dll，旧版是 version.dll）
+                var activeDll = FindActiveProxyDll(gameRootPath);
+                if (activeDll == null) return false;
+                var src = Path.Combine(gameRootPath, activeDll);
+                var dst = Path.Combine(gameRootPath, activeDll + DisabledDllSuffix);
+                File.Move(src, dst);
                 return true;
             }
             catch (Exception ex)
@@ -667,10 +723,14 @@ public class MelonLoaderService : IMelonLoaderService
         {
             try
             {
-                var src = Path.Combine(gameRootPath, DisabledDllName);
-                var dst = Path.Combine(gameRootPath, "version.dll");
-                if (!File.Exists(src)) return false;
-                File.Move(src, dst, overwrite: true);
+                // 找到实际存在的已禁用入口DLL并还原
+                var disabledDll = FindDisabledProxyDll(gameRootPath);
+                if (disabledDll == null) return false;
+                var src = Path.Combine(gameRootPath, disabledDll);
+                // 去掉 GHPCMM 后缀还原为原始文件名
+                var originalDll = disabledDll[..^DisabledDllSuffix.Length];
+                var dst = Path.Combine(gameRootPath, originalDll);
+                File.Move(src, dst);
                 return true;
             }
             catch (Exception ex)

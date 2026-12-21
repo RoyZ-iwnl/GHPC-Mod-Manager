@@ -529,7 +529,7 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Detected existing BepInEx or translation files in: {0}.
+        ///   Looks up a localized string similar to Possible loader conflict in: {0}.
         /// </summary>
         public static string BepInExDetectedLog {
             get {
@@ -538,7 +538,7 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Found BepInEx folder or winhttp.dll in the game directory. Please manually remove any previously installed translation plugins and the BepInEx framework before continuing..
+        ///   Looks up a localized string similar to BepInEx folder found or winhttp.dll is in use by another loader. Check the existing installation before continuing..
         /// </summary>
         public static string BepInExDetectedMessage {
             get {
@@ -5620,6 +5620,15 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to MelonLoader proxy {0} detected: {1}.
+        /// </summary>
+        public static string MelonLoaderProxyExists {
+            get {
+                return ResourceManager.GetString("MelonLoaderProxyExists", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Failed to load the MelonLoader version list. Please check your network connection and try again..
         /// </summary>
         public static string MelonLoaderReleaseLoadWarning {
@@ -5692,7 +5701,7 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Cannot detect the installed MelonLoader version and no local manifest found. Please manually delete the MelonLoader folder and version.dll from the game directory..
+        ///   Looks up a localized string similar to Cannot detect the MelonLoader version or find its manifest. Check the MelonLoader folder and its proxy DLL before uninstalling manually..
         /// </summary>
         public static string MelonLoaderUninstallVersionUndetected {
             get {
@@ -11011,15 +11020,6 @@ namespace GHPC_Mod_Manager.Resources {
         public static string VersionCleanupStarting {
             get {
                 return ResourceManager.GetString("VersionCleanupStarting", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to version.dll exists: {0}.
-        /// </summary>
-        public static string VersionDllExists {
-            get {
-                return ResourceManager.GetString("VersionDllExists", resourceCulture);
             }
         }
         

@@ -978,20 +978,17 @@ public partial class SetupWizardViewModel : ObservableObject
             AreMelonLoaderDirsCreated = await _melonLoaderService.AreMelonLoaderDirectoriesCreatedAsync(GameRootPath);
         }
 
-        CheckBepInExInstallation();
+        await CheckBepInExInstallationAsync();
     }
 
-    private void CheckBepInExInstallation()
+    private async Task CheckBepInExInstallationAsync()
     {
         if (string.IsNullOrEmpty(GameRootPath))
         {
             return;
         }
 
-        var bepInExDirectory = Path.Combine(GameRootPath, "BepInEx");
-        var winhttpPath = Path.Combine(GameRootPath, "winhttp.dll");
-        var hasBepInEx = Directory.Exists(bepInExDirectory) || File.Exists(winhttpPath);
-
+        var hasBepInEx = await _melonLoaderService.HasBepInExConflictAsync(GameRootPath);
         if (hasBepInEx)
         {
             if (!_hasShownBepInExWarning)
