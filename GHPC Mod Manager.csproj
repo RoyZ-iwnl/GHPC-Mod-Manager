@@ -12,11 +12,11 @@
     <ApplicationIcon>app.ico</ApplicationIcon>
 
 		  <!-- Version Information -->
-    <Version>1.4.1</Version>
+    <Version>1.4.2-alpha.1</Version>
 
-		<AssemblyVersion>1.4.1.1</AssemblyVersion>
-    <FileVersion>1.4.1</FileVersion>
-    <InformationalVersion>1.4.1</InformationalVersion>
+		<AssemblyVersion>1.4.2.1</AssemblyVersion>
+    <FileVersion>1.4.2</FileVersion>
+    <InformationalVersion>1.4.2-alpha.1</InformationalVersion>
 	  
     <Product>GHPC Mod Manager</Product>
     <Description>A mod management tool for GHPC (Gunner, HEAT, PC!)</Description>
@@ -26,6 +26,7 @@
 
   <!-- tools/ 目录下的独立脚本不属于主项目，排除出编译 -->
   <ItemGroup>
+    <InternalsVisibleTo Include="OnlineTests"/>
     <Compile Remove="tools\**"/>
     <EmbeddedResource Remove="tools\**"/>
     <None Remove="tools\**"/>

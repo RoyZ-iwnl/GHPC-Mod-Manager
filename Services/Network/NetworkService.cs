@@ -34,7 +34,7 @@ public interface INetworkService
     /// </summary>
     Task<CreatorModFile?> GetCreatorModFileAsync(string repoOwner, string repoName);
     Task<(string Content, string BaseUrl)> GetGitHubReadmeAsync(string repoOwner, string repoName);
-    Task<byte[]> DownloadFileAsync(string url, IProgress<DownloadProgress>? progress = null, CancellationToken cancellationToken = default, long? expectedSize = null, string? expectedDigest = null, string? assetName = null, string? displayName = null, string? sourceText = null);
+    Task<byte[]> DownloadFileAsync(string url, IProgress<DownloadProgress>? progress = null, CancellationToken cancellationToken = default, long? expectedSize = null, string? expectedDigest = null, string? assetName = null, string? displayName = null, string? sourceText = null, string? releaseTag = null, bool? preRelease = null);
     /// <summary>直接下载，不进入全局下载队列，仅用于 SetupWizard 初始化流程。</summary>
     Task<byte[]> DownloadFileDirectAsync(string url, IProgress<DownloadProgress>? progress = null, CancellationToken cancellationToken = default, long? expectedSize = null, string? expectedDigest = null, string? assetName = null);
     void ClearCache(); // Clear all cached data (including GitHub persistent cache)
@@ -84,8 +84,11 @@ public class NetworkService : INetworkService
     // 本次启动的内存缓存（非GitHub资源）
     private readonly ConcurrentDictionary<string, object> _sessionCache = new();
 
-    public NetworkService(HttpClient httpClient, ILoggingService loggingService, ISettingsService settingsService, IMainConfigService mainConfigService, IDownloadQueueService downloadQueueService, INavigationService navigationService)
+    private readonly IEdgeService _edge;
+
+    public NetworkService(HttpClient httpClient, ILoggingService loggingService, ISettingsService settingsService, IMainConfigService mainConfigService, IDownloadQueueService downloadQueueService, INavigationService navigationService, IEdgeService edge)
     {
+        _edge = edge;
         _navigationService = navigationService;
         _httpClient = httpClient;
         _loggingService = loggingService;
@@ -93,14 +96,7 @@ public class NetworkService : INetworkService
         _mainConfigService = mainConfigService;
         _downloadQueueService = downloadQueueService;
 
-        _downloadQueueService.RegisterDefaultDownloader(
-            (request, queuedProgress, queuedToken) => DownloadFileCoreAsync(
-                request.Url,
-                queuedProgress,
-                queuedToken,
-                request.ExpectedSize,
-                request.ExpectedDigest,
-                request.AssetName));
+        _downloadQueueService.RegisterDefaultDownloader(DownloadFileCoreAsync);
 
         _httpClient.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36 Edg/139.0.0.0");
         _httpClient.Timeout = TimeSpan.FromMinutes(10);
@@ -235,6 +231,7 @@ public class NetworkService : INetworkService
     {
         // SetupWizard检测：测试GitHub API连通性（遵循代理设置）
         const string testUrl = "https://api.github.com/repos/RoyZ-iwnl/GHPC-Mod-Manager/releases/latest";
+        if (await _edge.TryGitHubAsync<GitHubRelease>(testUrl) != null) return true;
 
         if (_settingsService.Settings.UseGitHubProxy)
         {
@@ -259,7 +256,7 @@ public class NetworkService : INetworkService
             request.Headers.Add("User-Agent", "GHPC-Mod-Manager");
 
             var token = _settingsService.Settings.GitHubApiToken;
-            if (!string.IsNullOrWhiteSpace(token))
+            if (!string.IsNullOrWhiteSpace(token) && request.RequestUri is { Scheme: "https", Host: "api.github.com", IsDefaultPort: true })
                 request.Headers.Add("Authorization", $"token {token}");
 
             using var response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cts.Token);
@@ -448,11 +445,23 @@ public class NetworkService : INetworkService
         public string Ref { get; set; } = string.Empty;
     }
 
-    public async Task<List<GitHubRelease>> GetGitHubReleasesAsync(string repoOwner, string repoName, bool forceRefresh = false)
+    public Task<List<GitHubRelease>> GetGitHubReleasesAsync(string repoOwner, string repoName, bool forceRefresh = false) =>
+        GetReleasesCoreAsync(repoOwner, repoName, forceRefresh, tryEdge: true);
+
+    private async Task<List<GitHubRelease>?> TryEdgeReleasesAsync(string owner, string repo)
+    {
+        var url = $"https://api.github.com/repos/{Uri.EscapeDataString(owner)}/{Uri.EscapeDataString(repo)}/releases";
+        var releases = await _edge.TryGitHubAsync<List<GitHubRelease>>(url);
+        if (releases == null) return null;
+        var sorted = releases.OrderByDescending(r => r.PublishedAt).ToList();
+        await SaveGitHubReleasesToPersistentCacheAsync(owner, repo, sorted);
+        return sorted;
+    }
+
+    private async Task<List<GitHubRelease>> GetReleasesCoreAsync(string repoOwner, string repoName, bool forceRefresh, bool tryEdge)
     {
         try
         {
-            var cacheKey = $"github_releases_{repoOwner}_{repoName}";
             
             // Check persistent cache first (unless force refresh is requested)
             if (!forceRefresh)
@@ -465,6 +474,9 @@ public class NetworkService : INetworkService
                 }
             }
             
+            // 原渠道的限流不影响设备代理额度。
+            if (tryEdge && await TryEdgeReleasesAsync(repoOwner, repoName) is { } accelerated) return accelerated;
+
             // Check if we're currently rate limited for this repository
             // GitHub primary rate limit 每小时重置，标记项 1 小时后过期允许重试
             var rateLimitKey = $"github_api_{repoOwner}_{repoName}";
@@ -570,29 +582,34 @@ public class NetworkService : INetworkService
         }
     }
 
-    public Task<byte[]> DownloadFileAsync(string url, IProgress<DownloadProgress>? progress = null, CancellationToken cancellationToken = default, long? expectedSize = null, string? expectedDigest = null, string? assetName = null, string? displayName = null, string? sourceText = null)
+    public Task<byte[]> DownloadFileAsync(string url, IProgress<DownloadProgress>? progress = null, CancellationToken cancellationToken = default, long? expectedSize = null, string? expectedDigest = null, string? assetName = null, string? displayName = null, string? sourceText = null, string? releaseTag = null, bool? preRelease = null)
     {
         var fileName = string.IsNullOrWhiteSpace(assetName) ? GetDownloadTargetName(url) : assetName;
-        return _downloadQueueService.EnqueueAsync(
-            new DownloadRequest
-            {
-                Url = url,
-                FileName = fileName,
-                Source = InferDownloadSource(url, fileName),
-                DisplayName = displayName,
-                SourceText = sourceText,
-                ExpectedSize = expectedSize,
-                ExpectedDigest = expectedDigest,
-                AssetName = assetName
-            },
-            (queuedProgress, queuedToken) => DownloadFileCoreAsync(url, queuedProgress, queuedToken, expectedSize, expectedDigest, assetName),
+        var request = new DownloadRequest
+        {
+            Url = url,
+            FileName = fileName,
+            Source = InferDownloadSource(url, fileName),
+            DisplayName = displayName,
+            SourceText = sourceText,
+            ExpectedSize = expectedSize,
+            ExpectedDigest = expectedDigest,
+            AssetName = assetName,
+            ReleaseTag = releaseTag,
+            PreRelease = preRelease
+        };
+        return _downloadQueueService.EnqueueAsync(request,
+            (queuedProgress, queuedToken) => DownloadFileCoreAsync(request, queuedProgress, queuedToken),
             progress,
             cancellationToken);
     }
 
     public Task<byte[]> DownloadFileDirectAsync(string url, IProgress<DownloadProgress>? progress = null, CancellationToken cancellationToken = default, long? expectedSize = null, string? expectedDigest = null, string? assetName = null)
     {
-        return DownloadFileCoreAsync(url, progress, cancellationToken, expectedSize, expectedDigest, assetName);
+        return DownloadFileCoreAsync(new DownloadRequest
+        {
+            Url = url, AssetName = assetName, ExpectedDigest = expectedDigest, ExpectedSize = expectedSize
+        }, progress, cancellationToken, queued: false);
     }
 
     private static string InferDownloadSource(string url, string fileName)
@@ -605,8 +622,35 @@ public class NetworkService : INetworkService
         return "MOD / resource";
     }
 
-    private async Task<byte[]> DownloadFileCoreAsync(string url, IProgress<DownloadProgress>? progress, CancellationToken cancellationToken, long? expectedSize, string? expectedDigest, string? assetName)
+    private Task<byte[]> DownloadFileCoreAsync(DownloadRequest request, IProgress<DownloadProgress> progress, CancellationToken token) =>
+        DownloadFileCoreAsync(request, progress, token, queued: true);
+
+    private async Task<byte[]> DownloadFileCoreAsync(DownloadRequest request, IProgress<DownloadProgress>? progress, CancellationToken cancellationToken, bool queued)
     {
+        var url = request.Url;
+        var expectedSize = request.ExpectedSize;
+        var expectedDigest = request.ExpectedDigest;
+        var assetName = request.AssetName;
+        EdgeQuotaException? quota = null;
+        try
+        {
+            var data = await _edge.TryDownloadAsync(request, progress, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (data != null)
+            {
+                ValidateDownloadIntegrity(data, expectedSize, expectedDigest, assetName ?? GetDownloadTargetName(url));
+                progress?.Report(new DownloadProgress { BytesReceived = data.Length, TotalBytes = data.Length, ProgressPercentage = 100 });
+                return data;
+            }
+        }
+        catch (EdgeQuotaException ex)
+        {
+            // 先在当前任务中回退；仅原渠道也失败时，才让队列等待额度恢复。
+            quota = ex;
+            _loggingService.LogInfo(Strings.EdgeQuotaFallback);
+        }
+        catch (InvalidDataException) { _loggingService.LogWarning(Strings.EdgeIntegrityFailure); }
+        cancellationToken.ThrowIfCancellationRequested();
         var finalUrl = ApplyGitHubProxy(url);
         var candidateUrls = finalUrl != url
             ? new[] { finalUrl, url }.Distinct(StringComparer.OrdinalIgnoreCase).ToList()
@@ -687,6 +731,8 @@ public class NetworkService : INetworkService
             }
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
+        if (queued && quota != null && quota.Until > DateTimeOffset.UtcNow && _edge.Enabled) throw quota;
         if (lastException != null)
         {
             _loggingService.LogError(lastException, Strings.DownloadError, url);
@@ -961,13 +1007,6 @@ public class NetworkService : INetworkService
                 // Mark as cancelled
                 slowest.IsCancelled = true;
 
-                _loggingService.LogInfo(Strings.WorkStealingDetectedSlowChunk,
-                    slowest.ChunkIndex,
-                    slowest.CurrentSpeed / 1024 / 1024,
-                    avgSpeed / 1024 / 1024,
-                    slowest.ProgressPercentage,
-                    slowest.ElapsedTime.TotalSeconds);
-
                 return slowest;
             }
         }
@@ -991,12 +1030,6 @@ public class NetworkService : INetworkService
                         BytesDownloaded = partialData.Length
                     };
                     chunkStates[partialIndex] = partialChunk;
-                    _loggingService.LogInfo(Strings.WorkStealingSavedPartialData,
-                        oldChunk.ChunkIndex, partialData.Length, partialIndex);
-                }
-                else
-                {
-                    _loggingService.LogWarning(Strings.WorkStealingNoPartialData, oldChunk.ChunkIndex);
                 }
 
                 // Calculate split count
@@ -1012,8 +1045,6 @@ public class NetworkService : INetworkService
                     splitCount = 8;
 
                 var splitSize = totalSize / splitCount;
-
-                _loggingService.LogInfo(Strings.WorkStealingSplitRange, totalSize, splitCount);
 
                 // Create new chunks
                 lock (queueLock)
@@ -1033,9 +1064,6 @@ public class NetworkService : INetworkService
                         };
                         chunkStates[newIndex] = newState;
                         chunkQueue.Enqueue(newState);
-
-                        _loggingService.LogInfo(Strings.WorkStealingSplitChunkInfo,
-                            newIndex, chunkStart, chunkEnd, chunkEnd - chunkStart + 1);
                     }
                 }
 
@@ -1189,19 +1217,11 @@ public class NetworkService : INetworkService
                 if (isVirtual)
                 {
                     if (actualDataSize > 0)
-                    {
                         totalDownloaded += actualDataSize;
-                        _loggingService.LogInfo(Strings.ChunkVirtualValidation, cs.ChunkIndex, actualDataSize);
-                    }
-                    else
-                    {
-                        _loggingService.LogInfo(Strings.ChunkVirtualEmpty, cs.ChunkIndex);
-                    }
                 }
                 else
                 {
                     totalDownloaded += actualDataSize;
-                    _loggingService.LogInfo(Strings.ChunkValidation, cs.ChunkIndex, $"{actualDataSize:N0}");
                 }
                 completedChunks++;
             }
@@ -1225,8 +1245,6 @@ public class NetworkService : INetworkService
             if (cs.Status == ChunkStatus.Completed && cs.Data != null && cs.Data.Length > 0)
             {
                 Array.Copy(cs.Data, 0, result, cs.StartByte, cs.Data.Length);
-                _loggingService.LogInfo(Strings.ChunkMergedToOffset,
-                    cs.ChunkIndex, cs.StartByte, cs.EndByte, cs.Data.Length);
             }
         }
 
@@ -1669,6 +1687,14 @@ public class NetworkService : INetworkService
                 return cached.Release;
         }
 
+        var tryEdge = _edge.Enabled;
+        if (tryEdge)
+        {
+            var accelerated = !forceRefresh ? await GetGitHubReleasesFromPersistentCacheAsync(repoOwner, repoName) : null;
+            accelerated ??= await TryEdgeReleasesAsync(repoOwner, repoName);
+            if (accelerated != null)
+                return accelerated.FirstOrDefault(r => includePrereleases || !r.PreRelease);
+        }
         var routes = GetWebSourceRoutes();
 
         // 订阅源不提供预发布标记，仅在允许预发布版时使用
@@ -1709,7 +1735,7 @@ public class NetworkService : INetworkService
         }
 
         // 最后才用API（非强制刷新时会先读7天的完整缓存）
-        var releases = await GetGitHubReleasesAsync(repoOwner, repoName, forceRefresh);
+        var releases = await GetReleasesCoreAsync(repoOwner, repoName, forceRefresh, tryEdge: !tryEdge);
         return releases.FirstOrDefault(r => includePrereleases || !r.PreRelease);
     }
 

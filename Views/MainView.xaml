@@ -521,22 +521,26 @@
                         BorderThickness="1"
                         CornerRadius="{DynamicResource RadiusLarge}"
                         Padding="30"
-                        Width="480"
+                        MaxWidth="480"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center">
-                    <StackPanel>
-                        <TextBlock Text="{x:Static resources:Strings.MelonLoaderNotInstalledTitle}"
-                                   Style="{StaticResource PageTitleTextStyle}"
-                                   TextAlignment="Center"/>
-                        <TextBlock Margin="0,12,0,20"
-                                   Text="{x:Static resources:Strings.MelonLoaderNotInstalledMessage}"
-                                   Style="{StaticResource PageSubtitleTextStyle}"
-                                   TextAlignment="Center"/>
-                        <Button Content="{x:Static resources:Strings.InstallMelonLoader}"
+                    <DockPanel>
+                        <Button DockPanel.Dock="Bottom" Content="{x:Static resources:Strings.InstallMelonLoader}"
                                 Command="{Binding GoToInstallMelonLoaderCommand}"
                                 HorizontalAlignment="Center"
                                 Style="{DynamicResource FilledButtonStyle}"/>
-                    </StackPanel>
+                        <ScrollViewer Style="{StaticResource DialogScrollViewerStyle}">
+                            <StackPanel>
+                                <TextBlock Text="{x:Static resources:Strings.MelonLoaderNotInstalledTitle}"
+                                           Style="{StaticResource PageTitleTextStyle}" TextWrapping="Wrap"
+                                           TextAlignment="Center"/>
+                                <TextBlock Margin="0,12,0,20"
+                                           Text="{x:Static resources:Strings.MelonLoaderNotInstalledMessage}"
+                                           Style="{StaticResource PageSubtitleTextStyle}"
+                                           TextAlignment="Center"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
                 </Border>
             </Grid>
         </Grid>
@@ -550,18 +554,20 @@
                     BorderThickness="1"
                     CornerRadius="{DynamicResource RadiusLarge}"
                     Padding="30"
-                    Width="460"
+                    MaxWidth="460"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center">
-                <StackPanel>
-                    <TextBlock Text="{x:Static resources:Strings.MelonLoaderDisabledOverlayHint}"
-                               Style="{StaticResource PageTitleTextStyle}"
-                               TextAlignment="Center"/>
-                    <Button Content="{x:Static resources:Strings.Settings}"
+                <DockPanel>
+                    <Button DockPanel.Dock="Bottom" Content="{x:Static resources:Strings.Settings}"
                             Command="{Binding OpenSettingsCommand}"
                             HorizontalAlignment="Center"
                             Style="{DynamicResource FilledButtonStyle}"/>
-                </StackPanel>
+                    <ScrollViewer Style="{StaticResource DialogScrollViewerStyle}">
+                        <TextBlock Text="{x:Static resources:Strings.MelonLoaderDisabledOverlayHint}"
+                                   Style="{StaticResource PageTitleTextStyle}" TextWrapping="Wrap"
+                                   TextAlignment="Center" Margin="0,0,0,16"/>
+                    </ScrollViewer>
+                </DockPanel>
             </Border>
         </Grid>
 

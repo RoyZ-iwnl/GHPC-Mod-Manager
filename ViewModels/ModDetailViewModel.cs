@@ -117,8 +117,25 @@ public partial class ModDetailViewModel : ObservableObject
 
     public string RedownloadReinstallText => Strings.ResourceManager.GetString("RedownloadReinstall", Strings.Culture) ?? "Redownload & Reinstall";
 
-    public ModDetailViewModel(IModManagerService modManagerService, IModBackupService modBackupService, INetworkService networkService, ILoggingService loggingService, ISettingsService settingsService, IMelonLoaderService melonLoaderService, IProcessService processService)
+    private readonly IModRatingService _ratings;
+    [ObservableProperty] private ModRating? _rating;
+
+    [RelayCommand]
+    private async Task SubmitRatingAsync()
     {
+        var mod = Mod;
+        var rating = Rating;
+        if (mod?.IsInstalled != true || rating?.CanSubmit != true || IsManaging || IsInstalling) return;
+        var score = rating.SubmissionScore;
+        if (!MessageDialogHelper.Confirm(string.Format(Strings.RatingConfirm, mod.DisplayName, score), Strings.RatingSubmit)) return;
+        if (Mod == mod && Rating == rating && !IsManaging && !IsInstalling)
+            await _ratings.SubmitAsync(mod, rating, score);
+    }
+
+    public ModDetailViewModel(IModManagerService modManagerService, IModBackupService modBackupService, INetworkService networkService, ILoggingService loggingService, ISettingsService settingsService, IMelonLoaderService melonLoaderService, IProcessService processService, IModRatingService ratings)
+    {
+        _ratings = ratings;
+        _ratings.PropertyChanged += (_, _) => Rating = _ratings.Observe(Mod);
         _modManagerService = modManagerService;
         _modBackupService = modBackupService;
         _networkService = networkService;
@@ -140,6 +157,7 @@ public partial class ModDetailViewModel : ObservableObject
     public async Task InitializeAsync(ModViewModel mod, List<ModViewModel> allMods)
     {
         Mod = mod;
+        Rating = _ratings.Observe(mod);
         // 用settings中的语言，避免异步上下文中CultureInfo不可靠
         mod.RefreshLocalization(_settingsService.Settings.Language);
         _allMods = allMods;
@@ -444,9 +462,11 @@ public partial class ModDetailViewModel : ObservableObject
                 skipDepCheck = true;
             }
 
+            var installingMod = Mod;
             var success = await _modManagerService.InstallModAsync(
                 Mod.Config!, SelectedRelease.TagName, progress, skipDependencyCheck: skipDepCheck, skipConflictCheck: true, preferBackup: preferBackup,
                 operationText: preferBackup ? null : string.Format(Strings.Reinstalling, Mod.DisplayName));
+            if (success) installingMod.IsInstalled = true;
 
             StatusMessage = success
                 ? string.Format(Strings.InstallSuccessful, Mod.DisplayName)
@@ -511,7 +531,9 @@ public partial class ModDetailViewModel : ObservableObject
         {
             IsManaging = true;
             StatusMessage = string.Format(Strings.Uninstalling, Mod.DisplayName);
-            var success = await _modManagerService.UninstallModAsync(Mod.Id);
+            var uninstallingMod = Mod;
+            var success = await _modManagerService.UninstallModAsync(uninstallingMod.Id);
+            if (success) uninstallingMod.IsInstalled = false;
             // 先正常卸载（失败时还有备份可回退），成功后再删除全部备份
             if (success && removeCompletely)
                 success = await _modManagerService.DeleteAllModBackupsAsync(Mod.Id);
@@ -544,7 +566,9 @@ public partial class ModDetailViewModel : ObservableObject
         {
             IsManaging = true;
             StatusMessage = string.Format(Strings.Uninstalling, Mod.DisplayName);
-            var success = await _modManagerService.UninstallManualModAsync(Mod.Id);
+            var uninstallingMod = Mod;
+            var success = await _modManagerService.UninstallManualModAsync(uninstallingMod.Id);
+            if (success) uninstallingMod.IsInstalled = false;
             // 先正常卸载（失败时还有备份可回退），成功后再删除全部备份
             if (success && removeCompletely)
                 success = await _modManagerService.DeleteAllModBackupsAsync(Mod.Id);

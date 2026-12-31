@@ -684,6 +684,9 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
+    private long? _appUpdateSize;
+    private string? _appUpdateDigest;
+
     /// <summary>
     /// Silently check for app updates on startup (called from App.xaml.cs)
     /// </summary>
@@ -691,13 +694,15 @@ public partial class MainViewModel : ObservableObject
     {
         try
         {
-            var (hasUpdate, latestVersion, downloadUrl, _, _) = await _updateService.CheckForUpdatesAsync();
+            var (hasUpdate, latestVersion, downloadUrl, size, digest) = await _updateService.CheckForUpdatesAsync();
 
             if (hasUpdate && !string.IsNullOrEmpty(latestVersion))
             {
                 IsAppUpdateAvailable = true;
                 LatestAppVersion = latestVersion;
                 LatestAppDownloadUrl = downloadUrl ?? string.Empty;
+                _appUpdateSize = size;
+                _appUpdateDigest = digest;
             }
             else
             {
@@ -1781,14 +1786,10 @@ public partial class MainViewModel : ObservableObject
         var message = string.Format(messageTemplate, issueText);
 
         if (promptOnMismatch)
-        {
-            return MessageDialogHelper.Confirm(message, Strings.Warning);
-        }
-        else
-        {
-            MessageDialogHelper.ShowWarning(message, Strings.Warning);
-            return true;
-        }
+            return MessageDialogHelper.Confirm(message, Strings.LaunchCheckIntegrity);
+
+        MessageDialogHelper.ShowWarning(message, Strings.LaunchCheckIntegrity);
+        return true;
     }
 
     private async Task<bool> CheckInstalledModsGameVersionCompatibilityAsync(bool promptOnMismatch)
@@ -2325,7 +2326,7 @@ public partial class MainViewModel : ObservableObject
                     StatusMessage = string.Format(Strings.DownloadingUpdateProgress, LatestAppVersion, percentage.ToString("F1"), progressText, speedText);
                 });
 
-                var success = await _updateService.DownloadAndInstallUpdateAsync(LatestAppDownloadUrl, LatestAppVersion, progress);
+                var success = await _updateService.DownloadAndInstallUpdateAsync(LatestAppDownloadUrl, LatestAppVersion, progress, _appUpdateSize, _appUpdateDigest);
 
                 if (!success)
                 {

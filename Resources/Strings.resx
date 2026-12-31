@@ -2787,7 +2787,7 @@ Do you want to restart now?</value>
     <value>Optional. Checking for new versions doesn't use the GitHub API any more. A token helps when you install or update a lot of mods in one go: it raises the limit from 60 to 5,000 requests per hour.</value>
   </data>
   <data name="GitHubApiTokenHint" xml:space="preserve">
-    <value>Note: Configuring a token will disable proxy acceleration and use direct connection to GitHub</value>
+    <value>A GitHub Token disables the standard GitHub proxy. The Token is used only for direct GitHub API requests.</value>
   </data>
   <data name="GitHubApiTokenGetUrl" xml:space="preserve">
     <value>Create a token on GitHub</value>
@@ -3668,4 +3668,194 @@ Restart the Mod Manager as administrator? Choose No to just browse mods.</value>
   <data name="CfgDirty" xml:space="preserve"><value>Unsaved changes</value></data>
   <data name="CfgMissing" xml:space="preserve"><value>No matching section. Uncheck the filter to edit the full file.</value></data>
   <data name="CfgInvalidFile" xml:space="preserve"><value>Cannot isolate sections in invalid TOML. Open the full file to repair it.</value></data>
+  <data name="OnlineInactive" xml:space="preserve">
+    <value>Online services are off.</value>
+  </data>
+  <data name="OnlineConnecting" xml:space="preserve">
+    <value>Connecting to online services…</value>
+  </data>
+  <data name="OnlineReady" xml:space="preserve">
+    <value>Online services enabled.</value>
+  </data>
+  <data name="OnlineIdentityLog" xml:space="preserve">
+    <value>Online services device ID: {0}</value>
+  </data>
+  <data name="OnlineRecoveryRequired" xml:space="preserve">
+    <value>This device is already registered or its key is unavailable. Contact the administrator for recovery.</value>
+  </data>
+  <data name="OnlineConnectionFailed" xml:space="preserve">
+    <value>Could not connect. Retry later or continue without online services.</value>
+  </data>
+  <data name="OnlineDiagnostic" xml:space="preserve">
+    <value>Online service request failed ({0}).</value>
+  </data>
+  <data name="OnlineNoMachine" xml:space="preserve">
+    <value>No valid device identifier. Registration skipped.</value>
+  </data>
+  <data name="OnlineRetryTime" xml:space="preserve">
+    <value>Registration or rebinding is limited. Retry after {0}.</value>
+  </data>
+  <data name="OnlineClock" xml:space="preserve">
+    <value>Check your system clock and retry.</value>
+  </data>
+  <data name="OnlineAuthFailed" xml:space="preserve">
+    <value>Device authentication failed. Online requests suspended.</value>
+  </data>
+  <data name="ConsentTitle" xml:space="preserve">
+    <value>Optional online services</value>
+  </data>
+  <data name="ConsentPurpose" xml:space="preserve">
+    <value>Join to see how other players rate mods and give your installed mods a score. You can rate each mod once per PC. You can’t change or remove a rating after you submit it.</value>
+  </data>
+  <data name="ConsentChoice" xml:space="preserve">
+    <value>You can still install, update and remove mods without joining. You can join or turn off the service in Settings at any time. Turning it off keeps your device ID on this PC and leaves your ratings in place.</value>
+  </data>
+  <data name="ConsentDataTitle" xml:space="preserve">
+    <value>What information is shared?</value>
+  </data>
+  <data name="ConsentMachine" xml:space="preserve">
+    <value>For registration and recovery, the manager sends a hash of the hardware UUID or Windows identifier, never the original value. After a reinstall, a match can automatically restore your original identity and replace its old key.</value>
+  </data>
+  <data name="ConsentPrivacy" xml:space="preserve">
+    <value>The service uses a random device ID and a public key to verify requests, and your IP address to limit how often you can make them. It receives the IDs of mods you look up and the scores you submit. Your private key and full list of installed mods stay on this PC.</value>
+  </data>
+  <data name="ConsentEdgeOption" xml:space="preserve">
+    <value>Use Tencent Cloud EdgeOne acceleration after joining</value>
+  </data>
+  <data name="ConsentEdgeDetails" xml:space="preserve">
+    <value>EdgeOne speeds up supported downloads and GitHub API queries. It receives the requested file and repository information. Download quotas apply per device.
+You can also configure a GitHub proxy or a GitHub Token, but not both. EdgeOne is tried first. If it reaches its limit, fails, or does not support a request, the manager automatically falls back to your existing settings. Your Token is only sent directly to GitHub.</value>
+  </data>
+  <data name="ConsentFundingNote" xml:space="preserve">
+    <value>Sponsorship keeps this acceleration service running. </value>
+  </data>
+  <data name="ConsentSponsor" xml:space="preserve">
+    <value>Sponsor</value>
+  </data>
+  <data name="ConsentJoin" xml:space="preserve">
+    <value>Join</value>
+  </data>
+  <data name="ConsentDecline" xml:space="preserve">
+    <value>Not now</value>
+  </data>
+  <data name="ConsentDisable" xml:space="preserve">
+    <value>Disable online services</value>
+  </data>
+  <data name="ConsentDeviceId" xml:space="preserve">
+    <value>Device ID</value>
+  </data>
+  <data name="ConsentCopyId" xml:space="preserve">
+    <value>Copy device ID</value>
+  </data>
+  <data name="ConsentRecoveryHelp" xml:space="preserve">
+    <value>Send the details below privately to the administrator. If the original ID is unknown, check your previous startup logs. Enter the original ID and one-time code provided by the administrator on the same PC. Codes normally expire after 15 minutes.</value>
+  </data>
+  <data name="ConsentOriginalId" xml:space="preserve">
+    <value>Original device ID</value>
+  </data>
+  <data name="ConsentRecoveryCode" xml:space="preserve">
+    <value>One-time recovery code</value>
+  </data>
+  <data name="ConsentRecover" xml:space="preserve">
+    <value>Recover identity</value>
+  </data>
+  <data name="ConsentInvalidRecovery" xml:space="preserve">
+    <value>Enter the original 32-character hexadecimal device ID and a recovery code.</value>
+  </data>
+  <data name="ConsentActionFailed" xml:space="preserve">
+    <value>The online service action failed. Please try again.</value>
+  </data>
+  <data name="Step2OnlineServices" xml:space="preserve">
+    <value>Step 2: Optional online services</value>
+  </data>
+  <data name="Step3NetworkCheck" xml:space="preserve">
+    <value>Step 3: Network Check</value>
+  </data>
+  <data name="Step4GameDirectory" xml:space="preserve">
+    <value>Step 4: Game Directory</value>
+  </data>
+  <data name="Step5MelonLoaderCheck" xml:space="preserve">
+    <value>Step 5: MelonLoader Environment Check</value>
+  </data>
+  <data name="Step6InstallMelonLoader" xml:space="preserve">
+    <value>Step 6: Install MelonLoader</value>
+  </data>
+  <data name="Step7FirstRunGuide" xml:space="preserve">
+    <value>Step 7: First Run Guide</value>
+  </data>
+  <data name="Step8WaitGameExit" xml:space="preserve">
+    <value>Step 8: Wait for Game Exit</value>
+  </data>
+  <data name="EdgeHourlyWait" xml:space="preserve">
+    <value>EdgeOne hourly quota reached. Retrying in {0} s</value>
+  </data>
+  <data name="EdgeMonthlyLimit" xml:space="preserve">
+    <value>EdgeOne monthly budget exhausted. Switching to the original download source.</value>
+  </data>
+  <data name="EdgeIntegrityFailure" xml:space="preserve">
+    <value>EdgeOne file verification failed. Switching to the original download source.</value>
+  </data>
+  <data name="RatingLoading" xml:space="preserve">
+    <value>Loading ratings…</value>
+  </data>
+  <data name="RatingNone" xml:space="preserve">
+    <value>No ratings yet</value>
+  </data>
+  <data name="RatingSummary" xml:space="preserve">
+    <value>{0:0.#} / 5 ({1:N0})</value>
+  </data>
+  <data name="RatingUnavailable" xml:space="preserve">
+    <value>Ratings unavailable</value>
+  </data>
+  <data name="RatingScoreLabel" xml:space="preserve">
+    <value>Your rating (0–5 stars)</value>
+  </data>
+  <data name="RatingSubmit" xml:space="preserve">
+    <value>Submit rating</value>
+  </data>
+  <data name="RatingConfirm" xml:space="preserve">
+    <value>Rate {0} {1:0.#} out of 5 stars? Each device can rate this mod only once. You cannot change or withdraw your rating.</value>
+  </data>
+  <data name="RatingVoted" xml:space="preserve">
+    <value>This device has already rated this mod.</value>
+  </data>
+  <data name="RatingUnknown" xml:space="preserve">
+    <value>Could not confirm submission. Your rating may have been recorded. Retry manually later.</value>
+  </data>
+  <data name="RatingLimited" xml:space="preserve">
+    <value>Rating limit reached. Try again after {0:T}.</value>
+  </data>
+  <data name="RatingDeviceDisabled" xml:space="preserve">
+    <value>Rating is disabled for this device.</value>
+  </data>
+  <data name="RatingAuth" xml:space="preserve">
+    <value>Could not verify this device. Check your online identity and system time.</value>
+  </data>
+  <data name="RatingInvalid" xml:space="preserve">
+    <value>Invalid rating request. Check the mod ID and score.</value>
+  </data>
+  <data name="RatingMissing" xml:space="preserve">
+    <value>Awaiting catalog sync</value>
+  </data>
+  <data name="RatingStorageError" xml:space="preserve">
+    <value>Could not access the local rating record.</value>
+  </data>
+  <data name="OnlineCopySupport" xml:space="preserve">
+    <value>Copy details for administrator</value>
+  </data>
+  <data name="OnlineSupportDetails" xml:space="preserve">
+    <value>GHPC Mod Manager {0}
+Original device ID: {1}
+Error: {2}
+Time (UTC): {3:yyyy-MM-dd HH:mm:ss}</value>
+  </data>
+  <data name="OnlineUnknownDevice" xml:space="preserve">
+    <value>Unknown — please check the original record</value>
+  </data>
+  <data name="OnlineRecoveryRejected" xml:space="preserve">
+    <value>Check the original ID and device. If the code has expired or was already used, request a new one.</value>
+  </data>
+  <data name="EdgeQuotaFallback" xml:space="preserve">
+    <value>EdgeOne download quota reached. Switching to the original download route.</value>
+  </data>
 </root>

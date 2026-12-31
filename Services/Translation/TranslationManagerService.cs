@@ -394,7 +394,7 @@ public class TranslationManagerService : ITranslationManagerService
                 return null;
             }
 
-            return await _networkService.DownloadFileAsync(asset.DownloadUrl, progress, expectedSize: asset.Size, expectedDigest: asset.Digest, assetName: asset.Name);
+            return await _networkService.DownloadFileAsync(asset.DownloadUrl, progress, expectedSize: asset.Size, expectedDigest: asset.Digest, assetName: asset.Name, releaseTag: targetRelease.TagName, preRelease: targetRelease.PreRelease);
         }
         catch (Exception ex)
         {
@@ -450,7 +450,7 @@ public class TranslationManagerService : ITranslationManagerService
 
             _loggingService.LogInfo(Strings.DownloadingTranslationRelease, latestRelease.TagName);
 
-            var zipData = await _networkService.DownloadFileAsync(targetAsset.DownloadUrl, progress, expectedSize: targetAsset.Size, expectedDigest: targetAsset.Digest, assetName: targetAsset.Name);
+            var zipData = await _networkService.DownloadFileAsync(targetAsset.DownloadUrl, progress, expectedSize: targetAsset.Size, expectedDigest: targetAsset.Digest, assetName: targetAsset.Name, releaseTag: latestRelease.TagName, preRelease: latestRelease.PreRelease);
             if (zipData == null || zipData.Length == 0)
             {
                 _loggingService.LogError(Strings.FailedToDownloadTranslationZip);
@@ -490,7 +490,7 @@ public class TranslationManagerService : ITranslationManagerService
                 return false;
             }
 
-            var downloadData = await _networkService.DownloadFileAsync(asset.DownloadUrl, progress, expectedSize: asset.Size, expectedDigest: asset.Digest, assetName: asset.Name);
+            var downloadData = await _networkService.DownloadFileAsync(asset.DownloadUrl, progress, expectedSize: asset.Size, expectedDigest: asset.Digest, assetName: asset.Name, releaseTag: targetRelease.TagName, preRelease: targetRelease.PreRelease);
             
             var gameRootPath = _settingsService.Settings.GameRootPath;
 
@@ -555,7 +555,7 @@ public class TranslationManagerService : ITranslationManagerService
             _loggingService.LogInfo(Strings.DownloadingTranslationRelease, latestRelease.TagName);
 
             // 下载翻译ZIP文件
-            var zipData = await _networkService.DownloadFileAsync(targetAsset.DownloadUrl, progress, expectedSize: targetAsset.Size, expectedDigest: targetAsset.Digest, assetName: targetAsset.Name);
+            var zipData = await _networkService.DownloadFileAsync(targetAsset.DownloadUrl, progress, expectedSize: targetAsset.Size, expectedDigest: targetAsset.Digest, assetName: targetAsset.Name, releaseTag: latestRelease.TagName, preRelease: latestRelease.PreRelease);
             if (zipData == null || zipData.Length == 0)
             {
                 _loggingService.LogError(Strings.FailedToDownloadTranslationZip);

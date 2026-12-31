@@ -23,6 +23,7 @@ public partial class ReleaseNotesWindow : Window
         _markdown = markdown;
         _baseUrl = baseUrl ?? "https://github.com/";
         InitializeComponent();
+        DialogBounds.Attach(this);
         Title = $"{Strings.ReleaseNotesTitle} - {releaseTag}";
         Loaded += OnLoaded;
         Closed += OnClosed;
@@ -45,7 +46,7 @@ public partial class ReleaseNotesWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, Strings.ReleaseNotesTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+            Helpers.MessageDialogHelper.ShowError(ex.Message, Strings.ReleaseNotesTitle);
             Close();
         }
     }

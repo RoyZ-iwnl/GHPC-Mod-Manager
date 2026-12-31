@@ -93,15 +93,13 @@
             <Border Grid.Row="2"
                     Style="{StaticResource PageToolbarCardStyle}">
                 <DockPanel>
-                    <CheckBox Content="{x:Static resources:Strings.DoNotShowAnnouncementBeforeUpdate}"
-                              IsChecked="{Binding DoNotShowAgain}"
-                              VerticalAlignment="Center"
-                              DockPanel.Dock="Left"/>
-                    <Button Content="{x:Static resources:Strings.Close}"
-                            Width="120"
-                            HorizontalAlignment="Right"
+                    <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Close}"
+                            Width="120" Margin="12,0,0,0"
                             Style="{DynamicResource FilledButtonStyle}"
                             Click="CloseButton_Click"/>
+                    <CheckBox IsChecked="{Binding DoNotShowAgain}" VerticalAlignment="Center">
+                        <TextBlock Text="{x:Static resources:Strings.DoNotShowAnnouncementBeforeUpdate}" TextWrapping="Wrap"/>
+                    </CheckBox>
                 </DockPanel>
             </Border>
         </Grid>

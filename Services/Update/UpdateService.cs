@@ -22,11 +22,15 @@ public class UpdateService : IUpdateService
     private readonly ILoggingService _loggingService;
     private readonly ISettingsService _settingsService;
 
+    private readonly IEdgeService _edge;
+
     public UpdateService(
         INetworkService networkService,
         ILoggingService loggingService,
-        ISettingsService settingsService)
+        ISettingsService settingsService,
+        IEdgeService edge)
     {
+        _edge = edge;
         _networkService = networkService;
         _loggingService = loggingService;
         _settingsService = settingsService;
@@ -184,9 +188,9 @@ public class UpdateService : IUpdateService
         var checkMethods = new List<(string name, Func<Task<List<GitHubRelease>?>> checker)>();
 
         // 根据用户设置构建检查方法列表
-        if (_settingsService.Settings.UseGitHubProxy)
+        if (_settingsService.Settings.UseGitHubProxy && !_edge.Enabled)
         {
-            // 如果启用了代理，优先使用选中的代理
+            // 启用 EO 时由 NetworkService 优先查询，失败后仍按设置使用原渠道。
             var primaryProxy = GetProxyDomain(_settingsService.Settings.GitHubProxyServer);
             checkMethods.Add(($"Proxy: {primaryProxy}", () => CheckWithProxy(_settingsService.Settings.GitHubProxyServer)));
 
@@ -278,7 +282,7 @@ public class UpdateService : IUpdateService
             var json = await response.Content.ReadAsStringAsync();
             var releases = JsonConvert.DeserializeObject<List<GitHubRelease>>(json);
 
-            return releases;
+            return releases?.OrderByDescending(r => r.PublishedAt).ToList();
         }
         catch (Exception ex)
         {

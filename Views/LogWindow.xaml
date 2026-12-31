@@ -45,8 +45,8 @@
                     Style="{StaticResource PageHeroCardStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0" Margin="0,0,20,0">
@@ -113,6 +113,9 @@
                 <ListView Name="LogListView"
                           Margin="0"
                           Background="Transparent"
+                          ScrollViewer.VerticalScrollBarVisibility="Auto"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                          VirtualizingPanel.ScrollUnit="Pixel"
                           BorderThickness="0">
                     <ListView.View>
                         <GridView>
@@ -144,9 +147,13 @@
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>
-                            <GridViewColumn Header="{x:Static resources:Strings.Message}"
-                                            Width="760"
-                                            DisplayMemberBinding="{Binding Message}"/>
+                            <GridViewColumn Header="{x:Static resources:Strings.Message}" Width="760">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Message}" TextWrapping="Wrap"/>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
                         </GridView>
                     </ListView.View>
                 </ListView>

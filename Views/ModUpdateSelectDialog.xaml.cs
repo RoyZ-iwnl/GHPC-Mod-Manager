@@ -11,16 +11,8 @@ public partial class ModUpdateSelectDialog : Window
     public ModUpdateSelectDialog(ModUpdateSelectViewModel viewModel)
     {
         InitializeComponent();
+        DialogBounds.Attach(this);
         DataContext = viewModel;
-        SourceInitialized += (_, _) =>
-        {
-            // 居中到 Owner
-            if (Owner != null)
-            {
-                Left = Owner.Left + (Owner.Width - Width) / 2;
-                Top = Owner.Top + (Owner.Height - Height) / 2;
-            }
-        };
     }
 
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)

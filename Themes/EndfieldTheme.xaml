@@ -15,6 +15,7 @@
     <CornerRadius x:Key="RadiusLarge">0</CornerRadius>
     <CornerRadius x:Key="RadiusExtraLarge">0</CornerRadius>
     <CornerRadius x:Key="BadgeCornerRadius">0</CornerRadius>
+    <CornerRadius x:Key="DialogHeaderRadius">0</CornerRadius>
 
     <!-- ── 基础色板 ── -->
     <Color x:Key="CanvasColor">#F8F8F8</Color>

@@ -148,7 +148,7 @@ public partial class ModManagerService
                     ? "正在更新 {0}"
                     : "Updating {0}",
                 GetLocalizedName(modConfig));
-            var data = await _networkService.DownloadFileAsync(asset.DownloadUrl, progress, expectedSize: asset.Size, expectedDigest: asset.Digest, assetName: asset.Name, displayName: displayName, sourceText: sourceText);
+            var data = await _networkService.DownloadFileAsync(asset.DownloadUrl, progress, expectedSize: asset.Size, expectedDigest: asset.Digest, assetName: asset.Name, displayName: displayName, sourceText: sourceText, releaseTag: targetRelease.TagName, preRelease: targetRelease.PreRelease);
             return (data, asset.Name);
         }
 

@@ -1,9 +1,7 @@
 <Window x:Class="GHPC_Mod_Manager.Views.MessageDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:models="clr-namespace:GHPC_Mod_Manager.Models"
-        Title=""
-        Width="420"
+        Width="480"
         MinWidth="320"
         MaxWidth="520"
         MaxHeight="700"
@@ -17,22 +15,6 @@
         Topmost="True">
 
     <Window.Resources>
-        <!-- 对话框边框样式 -->
-        <Style x:Key="DialogBorderStyle" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource OutlineVariantBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="16"/>
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect BlurRadius="24"
-                                      ShadowDepth="0"
-                                      Opacity="0.25"
-                                      Color="Black"/>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
         <!-- 对话框按钮样式（主按钮） -->
         <Style x:Key="DialogPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource FilledButtonStyle}">
             <Setter Property="MinWidth" Value="80"/>
@@ -46,20 +28,17 @@
     </Window.Resources>
 
     <!-- 对话框容器 -->
-    <Border Style="{StaticResource DialogBorderStyle}"
-            Margin="12">
+    <Border Style="{StaticResource DialogFrameStyle}">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
+                <!-- 正文只占剩余高度，长消息不能挤掉按钮。 -->
+                <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <!-- 标题区域，支持拖拽移动窗口 -->
-            <Border Grid.Row="0"
-                    Padding="20,16,20,12"
-                    Background="{DynamicResource SurfaceContainerBrush}"
-                    CornerRadius="16,16,0,0"
+            <Border Grid.Row="0" Style="{StaticResource DialogHeaderStyle}"
                     MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
                 <DockPanel>
                     <!-- 图标 -->
@@ -118,96 +97,30 @@
                     </Grid>
 
                     <!-- 标题文字 -->
-                    <TextBlock x:Name="TitleText"
-                               Text=""
-                               FontFamily="{DynamicResource DefaultFontFamily}"
-                               FontSize="{DynamicResource TitleSmall}"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource OnSurfaceBrush}"
-                               VerticalAlignment="Center"
-                               TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}"
+                               Style="{StaticResource DialogTitleStyle}"/>
                 </DockPanel>
             </Border>
 
             <!-- 内容区域 -->
-            <Border Grid.Row="1"
-                    Padding="20,16"
-                    Background="{DynamicResource SurfaceBrush}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled">
-                    <TextBlock x:Name="MessageText"
-                               Text=""
-                               FontFamily="{DynamicResource DefaultFontFamily}"
-                               FontSize="{DynamicResource BodyMedium}"
-                               FontWeight="Normal"
-                               Foreground="{DynamicResource OnSurfaceBrush}"
-                               TextWrapping="Wrap"/>
-                </ScrollViewer>
-            </Border>
+            <ScrollViewer Grid.Row="1" Margin="20,16" Style="{StaticResource DialogScrollViewerStyle}">
+                <TextBlock x:Name="MessageText" Style="{StaticResource FieldValueTextStyle}"
+                           FontFamily="{DynamicResource DefaultFontFamily}"/>
+            </ScrollViewer>
 
             <!-- 按钮区域 -->
-            <Border Grid.Row="2"
-                    Padding="20,12,20,16"
-                    Background="{DynamicResource SurfaceBrush}"
-                    CornerRadius="0,0,16,16">
-                <StackPanel x:Name="ButtonPanel"
-                            Orientation="Horizontal"
-                            HorizontalAlignment="Right">
-                    <!-- 确认按钮（OK） -->
-                    <Button x:Name="OKButton"
-                            Content="确认"
-                            Style="{StaticResource DialogPrimaryButtonStyle}"
-                            Click="OK_Click"
-                            Visibility="Collapsed"/>
-                    <!-- 取消按钮 -->
-                    <Button x:Name="CancelButton"
-                            Content="取消"
-                            Style="{StaticResource DialogSecondaryButtonStyle}"
-                            Click="Cancel_Click"
-                            Visibility="Collapsed"/>
-                    <!-- 是按钮 -->
-                    <Button x:Name="YesButton"
-                            Content="是"
-                            Style="{StaticResource DialogPrimaryButtonStyle}"
-                            Click="Yes_Click"
-                            Visibility="Collapsed"/>
-                    <!-- 否按钮 -->
-                    <Button x:Name="NoButton"
-                            Content="否"
-                            Style="{StaticResource DialogSecondaryButtonStyle}"
-                            Click="No_Click"
-                            Visibility="Collapsed"/>
-                    <!-- 打开目录按钮 -->
-                    <Button x:Name="OpenFolderButton"
-                            Content="打开目录"
-                            Style="{StaticResource DialogPrimaryButtonStyle}"
-                            Click="OpenFolder_Click"
-                            Visibility="Collapsed"/>
-                    <!-- 启动旧应用按钮 -->
-                    <Button x:Name="LaunchAppButton"
-                            Content="启动旧应用"
-                            Style="{StaticResource DialogPrimaryButtonStyle}"
-                            Click="LaunchApp_Click"
-                            Visibility="Collapsed"/>
-                    <!-- 忽略按钮 -->
-                    <Button x:Name="IgnoreButton"
-                            Content="忽略"
-                            Style="{StaticResource DialogSecondaryButtonStyle}"
-                            Click="Ignore_Click"
-                            Visibility="Collapsed"/>
-                    <!-- 去设置更新按钮 -->
-                    <Button x:Name="GoToSettingsButton"
-                            Content="去设置更新"
-                            Style="{StaticResource DialogPrimaryButtonStyle}"
-                            Click="GoToSettings_Click"
-                            Visibility="Collapsed"/>
-                    <!-- 立即重启按钮 -->
-                    <Button x:Name="RestartButton"
-                            Content="立即重启"
-                            Style="{StaticResource DialogPrimaryButtonStyle}"
-                            Click="Restart_Click"
-                            Visibility="Collapsed"/>
-                </StackPanel>
+            <Border Grid.Row="2" Style="{StaticResource DialogFooterStyle}">
+                <WrapPanel x:Name="ButtonPanel" HorizontalAlignment="Right">
+                    <Button x:Name="OKButton" Style="{StaticResource DialogPrimaryButtonStyle}" Click="OK_Click" Visibility="Collapsed"/>
+                    <Button x:Name="CancelButton" Style="{StaticResource DialogSecondaryButtonStyle}" Click="Cancel_Click" Visibility="Collapsed"/>
+                    <Button x:Name="YesButton" Style="{StaticResource DialogPrimaryButtonStyle}" Click="Yes_Click" Visibility="Collapsed"/>
+                    <Button x:Name="NoButton" Style="{StaticResource DialogSecondaryButtonStyle}" Click="No_Click" Visibility="Collapsed"/>
+                    <Button x:Name="OpenFolderButton" Style="{StaticResource DialogPrimaryButtonStyle}" Click="OpenFolder_Click" Visibility="Collapsed"/>
+                    <Button x:Name="LaunchAppButton" Style="{StaticResource DialogPrimaryButtonStyle}" Click="LaunchApp_Click" Visibility="Collapsed"/>
+                    <Button x:Name="IgnoreButton" Style="{StaticResource DialogSecondaryButtonStyle}" Click="Ignore_Click" Visibility="Collapsed"/>
+                    <Button x:Name="GoToSettingsButton" Style="{StaticResource DialogPrimaryButtonStyle}" Click="GoToSettings_Click" Visibility="Collapsed"/>
+                    <Button x:Name="RestartButton" Style="{StaticResource DialogPrimaryButtonStyle}" Click="Restart_Click" Visibility="Collapsed"/>
+                </WrapPanel>
             </Border>
         </Grid>
     </Border>

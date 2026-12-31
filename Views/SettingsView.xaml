@@ -5,6 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:converters="clr-namespace:GHPC_Mod_Manager.Converters"
              xmlns:resources="clr-namespace:GHPC_Mod_Manager.Resources"
+             xmlns:views="clr-namespace:GHPC_Mod_Manager.Views"
              xmlns:helpers="clr-namespace:GHPC_Mod_Manager.Helpers"
              mc:Ignorable="d"
              d:DesignHeight="760"
@@ -157,9 +158,7 @@
                             </Button>
                         </Grid>
 
-                        <CheckBox Margin="0,0,0,14"
-                                  IsChecked="{Binding IncludeModPrereleases}"
-                                  Content="{x:Static resources:Strings.IncludeModPrereleases}"/>
+                        
 
                         <WrapPanel Margin="0,0,0,8">
                             <Button Content="{x:Static resources:Strings.CheckForUpdates}"
@@ -264,8 +263,11 @@
                                 </StackPanel>
                              
                         </Grid>
+                            <CheckBox Margin="0,0,0,14"
+                                IsChecked="{Binding IncludeModPrereleases}"
+                                Content="{x:Static resources:Strings.IncludeModPrereleases}"/>
 
-                        <CheckBox Margin="0,16,0,8"
+                            <CheckBox Margin="0,16,0,8"
                                   IsChecked="{Binding SkipConflictCheck}">
                             <CheckBox.Content>
                                 <TextBlock Text="{x:Static resources:Strings.SkipConflictCheckOnLaunch}"
@@ -323,6 +325,10 @@
                         </CheckBox>
                         -->
                     </StackPanel>
+                </Border>
+
+                <Border Margin="0,0,0,16" Style="{StaticResource PageSectionCardStyle}">
+                    <views:OnlineConsentView DataContext="{Binding OnlineConsent}"/>
                 </Border>
 
                 <Border Margin="0,0,0,16"

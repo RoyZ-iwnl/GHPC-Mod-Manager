@@ -23,9 +23,7 @@
         </Style>
     </UserControl.Resources>
     
-    <Grid Background="{DynamicResource BackgroundBrush}"
-          MinWidth="1080"
-          HorizontalAlignment="Center">
+    <Grid Background="{DynamicResource BackgroundBrush}" MaxWidth="1080">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -44,7 +42,7 @@
         </Border>
         
         <!-- Content -->
-        <ScrollViewer Grid.Row="1" Margin="0,18,0,18" VerticalScrollBarVisibility="Auto">
+        <ScrollViewer Grid.Row="1" Margin="0,18,0,18" Style="{StaticResource DialogScrollViewerStyle}">
             <StackPanel>
                 
                 <!-- Step 0: Language Selection -->
@@ -113,11 +111,16 @@
                     </StackPanel>
                 </Border>
                 
-                <!-- Step 2: Network Check -->
-                <Border Visibility="{Binding CurrentStep, Converter={StaticResource StepVisibilityConverter}, ConverterParameter=2}"
+                <Border Visibility="{Binding IsConsentStep, Converter={StaticResource BooleanToVisibilityConverter}}"
+                        Style="{StaticResource WizardStepCardStyle}">
+                    <local:OnlineConsentView DataContext="{Binding OnlineConsent}" MaxWidth="840"/>
+                </Border>
+
+                <!-- Step 3: Network Check -->
+                <Border Visibility="{Binding CurrentStep, Converter={StaticResource StepVisibilityConverter}, ConverterParameter=3}"
                         Style="{StaticResource WizardStepCardStyle}">
                     <StackPanel>
-                        <TextBlock Text="{x:Static resources:Strings.Step2NetworkCheck}" FontSize="{DynamicResource TitleMedium}" FontWeight="Bold" Margin="0,0,0,15"/>
+                        <TextBlock Text="{x:Static resources:Strings.Step3NetworkCheck}" FontSize="{DynamicResource TitleMedium}" FontWeight="Bold" Margin="0,0,0,15"/>
                         
                         <!-- Network Status Display -->
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
@@ -435,11 +438,11 @@
                     </StackPanel>
                 </Border>
                 
-                <!-- Step 3: Game Directory -->
-                <Border Visibility="{Binding CurrentStep, Converter={StaticResource StepVisibilityConverter}, ConverterParameter=3}"
+                <!-- Step 4: Game Directory -->
+                <Border Visibility="{Binding CurrentStep, Converter={StaticResource StepVisibilityConverter}, ConverterParameter=4}"
                         Style="{StaticResource WizardStepCardStyle}">
                     <StackPanel>
-                        <TextBlock Text="{x:Static resources:Strings.Step3GameDirectory}" FontSize="{DynamicResource TitleMedium}" FontWeight="Bold" Margin="0,0,0,15"/>
+                        <TextBlock Text="{x:Static resources:Strings.Step4GameDirectory}" FontSize="{DynamicResource TitleMedium}" FontWeight="Bold" Margin="0,0,0,15"/>
                         <TextBlock Text="{x:Static resources:Strings.PleaseSelectGHPCLocation}" Margin="0,0,0,10"/>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                             <TextBox Text="{Binding GameRootPath}" Width="400" IsReadOnly="True" Margin="0,0,10,0"/>
@@ -448,11 +451,11 @@
                     </StackPanel>
                 </Border>
                 
-                <!-- Step 4: MelonLoader Check -->
-                <Border Visibility="{Binding CurrentStep, Converter={StaticResource StepVisibilityConverter}, ConverterParameter=4}"
+                <!-- Step 5: MelonLoader Check -->
+                <Border Visibility="{Binding CurrentStep, Converter={StaticResource StepVisibilityConverter}, ConverterParameter=5}"
                         Style="{StaticResource WizardStepCardStyle}">
                     <StackPanel>
-                        <TextBlock Text="{x:Static resources:Strings.Step4MelonLoaderCheck}" FontSize="{DynamicResource TitleMedium}" FontWeight="Bold" Margin="0,0,0,15"/>
+                        <TextBlock Text="{x:Static resources:Strings.Step5MelonLoaderCheck}" FontSize="{DynamicResource TitleMedium}" FontWeight="Bold" Margin="0,0,0,15"/>
                         <StackPanel Margin="0,0,0,10">
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
                                 <TextBlock Text="{x:Static resources:Strings.MelonLoaderInstallStatus}"/>
@@ -481,11 +484,11 @@
                     </StackPanel>
                 </Border>
                 
-                <!-- Step 5: Install MelonLoader -->
-                <Border Visibility="{Binding CurrentStep, Converter={StaticResource StepVisibilityConverter}, ConverterParameter=5}"
+                <!-- Step 6: Install MelonLoader -->
+                <Border Visibility="{Binding CurrentStep, Converter={StaticResource StepVisibilityConverter}, ConverterParameter=6}"
                         Style="{StaticResource WizardStepCardStyle}">
                     <StackPanel>
-                        <TextBlock Text="{x:Static resources:Strings.Step5InstallMelonLoader}" FontSize="{DynamicResource TitleMedium}" FontWeight="Bold" Margin="0,0,0,15"/>
+                        <TextBlock Text="{x:Static resources:Strings.Step6InstallMelonLoader}" FontSize="{DynamicResource TitleMedium}" FontWeight="Bold" Margin="0,0,0,15"/>
                         <TextBlock Text="{x:Static resources:Strings.PleaseSelectMelonLoaderVersion}" Margin="0,0,0,10"/>
                         <ComboBox ItemsSource="{Binding MelonLoaderReleases}" 
                                   SelectedItem="{Binding SelectedMelonLoaderVersion}"
@@ -502,21 +505,21 @@
                     </StackPanel>
                 </Border>
                 
-                <!-- Step 6: First Run -->
-                <Border Visibility="{Binding CurrentStep, Converter={StaticResource StepVisibilityConverter}, ConverterParameter=6}"
+                <!-- Step 7: First Run -->
+                <Border Visibility="{Binding CurrentStep, Converter={StaticResource StepVisibilityConverter}, ConverterParameter=7}"
                         Style="{StaticResource WizardStepCardStyle}">
                     <StackPanel>
-                        <TextBlock Text="{x:Static resources:Strings.Step6FirstRunGuide}" FontSize="{DynamicResource TitleMedium}" FontWeight="Bold" Margin="0,0,0,15"/>
+                        <TextBlock Text="{x:Static resources:Strings.Step7FirstRunGuide}" FontSize="{DynamicResource TitleMedium}" FontWeight="Bold" Margin="0,0,0,15"/>
                         <TextBlock Text="{x:Static resources:Strings.InstallSuccessNeedGameRun}" Margin="0,0,0,10" TextWrapping="Wrap"/>
                         <TextBlock Text="{Binding StatusMessage}" Foreground="Blue" Margin="0,0,0,10" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>
                 
-                <!-- Step 7: Wait for game exit -->
-                <Border Visibility="{Binding CurrentStep, Converter={StaticResource StepVisibilityConverter}, ConverterParameter=7}"
+                <!-- Step 8: Wait for game exit -->
+                <Border Visibility="{Binding CurrentStep, Converter={StaticResource StepVisibilityConverter}, ConverterParameter=8}"
                         Style="{StaticResource WizardStepCardStyle}">
                     <StackPanel>
-                        <TextBlock Text="{x:Static resources:Strings.Step7WaitGameExit}" FontSize="{DynamicResource TitleMedium}" FontWeight="Bold" Margin="0,0,0,15"/>
+                        <TextBlock Text="{x:Static resources:Strings.Step8WaitGameExit}" FontSize="{DynamicResource TitleMedium}" FontWeight="Bold" Margin="0,0,0,15"/>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                             <TextBlock Text="{x:Static resources:Strings.GameStatus}"/>
                             <TextBlock Text="{x:Static resources:Strings.Running}" Foreground="Green" 
@@ -534,16 +537,20 @@
         <!-- Navigation Buttons -->
         <Border Grid.Row="2"
                 Style="{StaticResource PageToolbarCardStyle}">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="{x:Static resources:Strings.Previous}" Command="{Binding BackCommand}" 
-                        IsEnabled="{Binding IsBackEnabled}" 
-                        Width="100" Margin="0,0,10,0"
+            <DockPanel>
+                <ContentControl DockPanel.Dock="Right" Content="{Binding OnlineConsent}" Focusable="False"
+                                ContentTemplate="{StaticResource OnlineConsentActionsTemplate}"
+                                Visibility="{Binding IsConsentStep, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Next}" Command="{Binding NextCommand}"
+                        Visibility="{Binding IsConsentStep, Converter={StaticResource InverseBooleanToVisibilityConverter}}"
+                        IsEnabled="{Binding IsNextEnabled}" Width="100" Style="{DynamicResource FilledButtonStyle}"/>
+                <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Previous}" Command="{Binding BackCommand}"
+                        IsEnabled="{Binding IsBackEnabled}" Width="100" Margin="0,0,10,0"
                         Style="{DynamicResource OutlinedButtonStyle}"/>
-                <Button Content="{x:Static resources:Strings.Next}" Command="{Binding NextCommand}" 
-                        IsEnabled="{Binding IsNextEnabled}" 
-                        Width="100"
-                        Style="{DynamicResource FilledButtonStyle}"/>
-            </StackPanel>
+                <TextBlock Text="{Binding OnlineConsent.Feedback}" Foreground="{DynamicResource ErrorBrush}"
+                           TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"
+                           Visibility="{Binding IsConsentStep, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+            </DockPanel>
         </Border>
     </Grid>
 </UserControl>

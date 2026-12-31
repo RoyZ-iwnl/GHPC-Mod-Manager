@@ -1,6 +1,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
+    <Geometry x:Key="IconRatingStar">M12,1 L15.4,8 23,9.1 17.5,14.5 18.8,22 12,18.4 5.2,22 6.5,14.5 1,9.1 8.6,8 Z</Geometry>
+
     <!-- ========== 对话框图标 ========== -->
 
     <!-- 圆圈+感叹号 (i) -->

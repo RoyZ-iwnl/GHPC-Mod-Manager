@@ -130,6 +130,11 @@ namespace GHPC_Mod_Manager
                     services.AddSingleton<ILoggingService, LoggingService>();
                     services.AddSingleton<ISecureStorageService, SecureStorageService>();
                     services.AddSingleton<ISettingsService, SettingsService>();
+                    services.AddSingleton<IOnlineService, OnlineService>();
+                    services.AddTransient<OnlineConsentViewModel>();
+                    services.AddTransient<OnlineConsentWindow>();
+                    services.AddSingleton<IModRatingService, ModRatingService>();
+                    services.AddSingleton<IEdgeService, EdgeService>();
                     services.AddSingleton<IMainConfigService, MainConfigService>();
                     services.AddSingleton<IThemeService, ThemeService>();
                     services.AddSingleton<INavigationService, NavigationService>();
@@ -283,7 +288,11 @@ namespace GHPC_Mod_Manager
                 }
             }
 
-            // 首次运行时跳过主配置加载，在 SetupWizard 步骤2手动触发
+            // 已注册时先加载本地密钥，让启动阶段的 GitHub 请求也能使用加速。
+            var online = _host.Services.GetRequiredService<IOnlineService>();
+            if (online.Consent == true)
+                await Task.WhenAny(online.InitializeAsync(), Task.Delay(500));
+
             var mainConfigService = _host.Services.GetRequiredService<IMainConfigService>();
             if (!settingsService.Settings.IsFirstRun)
             {
@@ -342,6 +351,12 @@ namespace GHPC_Mod_Manager
             var mainWindow = _host.Services.GetRequiredService<MainWindow>();
             MainWindow = mainWindow;
             mainWindow.Show();
+            if (!settingsService.Settings.IsFirstRun && online.Consent == null)
+            {
+                var dialog = _host.Services.GetRequiredService<OnlineConsentWindow>();
+                dialog.Owner = mainWindow;
+                dialog.ShowDialog();
+            }
 
             // TODO: 启用时取消注释 - 启动时打开官网
             // if (settingsService.Settings.OpenWebsiteOnStartup)

@@ -100,7 +100,9 @@ namespace GHPC_Mod_Manager
             var maxAllowedWidth = workArea.Width * 0.9;
             var maxAllowedHeight = workArea.Height * 0.9;
 
-            // Use smaller of desired or maximum allowed for initial size
+            // 小屏或高缩放时，避免最小尺寸把向导底部的操作按钮挤出工作区。
+            MinWidth = Math.Min(MinWidth, maxAllowedWidth);
+            MinHeight = Math.Min(MinHeight, maxAllowedHeight);
             Width = Math.Min(desiredWidth, maxAllowedWidth);
             Height = Math.Min(desiredHeight, maxAllowedHeight);
         }

@@ -14,24 +14,16 @@
         ResizeMode="NoResize"
         ShowInTaskbar="False"
         Topmost="True">
-    <Border Margin="12"
-            Background="{DynamicResource SurfaceBrush}"
-            BorderBrush="{DynamicResource OutlineVariantBrush}"
-            BorderThickness="1"
-            CornerRadius="16"
-            Effect="{StaticResource CardShadowEffect}">
+    <Border Style="{StaticResource DialogFrameStyle}">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <Border Grid.Row="0"
-                    Padding="20,16,20,12"
-                    Background="{DynamicResource SurfaceContainerBrush}"
-                    CornerRadius="16,16,0,0"
+            <Border Grid.Row="0" Style="{StaticResource DialogHeaderStyle}"
                     MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
                 <DockPanel>
                     <Path Data="{StaticResource IconQuestion}"
@@ -43,28 +35,17 @@
                           Fill="Transparent"
                           Stretch="Uniform"
                           DockPanel.Dock="Left"/>
-                    <TextBlock Text="{x:Static resources:Strings.AssetSelectionTitle}"
-                               FontFamily="{DynamicResource DefaultFontFamily}"
-                               FontSize="{DynamicResource TitleSmall}"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource OnSurfaceBrush}"
-                               VerticalAlignment="Center"/>
+                    <TextBlock Text="{x:Static resources:Strings.AssetSelectionTitle}" Style="{StaticResource DialogTitleStyle}"/>
                 </DockPanel>
             </Border>
 
-            <StackPanel Grid.Row="1" Margin="20,16,20,8">
-                <TextBlock x:Name="MessageText"
-                           FontFamily="{DynamicResource DefaultFontFamily}"
-                           FontSize="{DynamicResource BodyMedium}"
-                           Foreground="{DynamicResource OnSurfaceBrush}"
-                           TextWrapping="Wrap"/>
-                <TextBlock Text="{x:Static resources:Strings.AssetSelectionHint}"
-                           Margin="0,8,0,0"
-                           FontFamily="{DynamicResource DefaultFontFamily}"
-                           FontSize="{DynamicResource BodySmall}"
-                           Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                           TextWrapping="Wrap"/>
-            </StackPanel>
+            <ScrollViewer Grid.Row="1" Margin="20,12,20,4" MaxHeight="88" Style="{StaticResource DialogScrollViewerStyle}">
+                <StackPanel>
+                    <TextBlock x:Name="MessageText" Style="{StaticResource FieldValueTextStyle}"/>
+                    <TextBlock Text="{x:Static resources:Strings.AssetSelectionHint}" Margin="0,8,0,0"
+                               Style="{StaticResource PageSectionHintTextStyle}"/>
+                </StackPanel>
+            </ScrollViewer>
 
             <ListBox x:Name="AssetList"
                      Grid.Row="2"
@@ -73,6 +54,8 @@
                      BorderThickness="0"
                      Background="Transparent"
                      SelectionChanged="AssetList_SelectionChanged"
+                     VirtualizingPanel.ScrollUnit="Pixel"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                 <ListBox.ItemContainerStyle>
                     <Style TargetType="ListBoxItem">
@@ -121,11 +104,8 @@
                 </ListBox.ItemTemplate>
             </ListBox>
 
-            <Border Grid.Row="3"
-                    Padding="20,12,20,16"
-                    Background="{DynamicResource SurfaceBrush}"
-                    CornerRadius="0,0,16,16">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Border Grid.Row="3" Style="{StaticResource DialogFooterStyle}">
+                <WrapPanel HorizontalAlignment="Right">
                     <Button Content="{x:Static resources:Strings.Cancel}"
                             Style="{StaticResource OutlinedButtonStyle}"
                             MinWidth="80"
@@ -136,7 +116,7 @@
                             MinWidth="80"
                             Margin="8,0,0,0"
                             Click="Confirm_Click"/>
-                </StackPanel>
+                </WrapPanel>
             </Border>
         </Grid>
     </Border>

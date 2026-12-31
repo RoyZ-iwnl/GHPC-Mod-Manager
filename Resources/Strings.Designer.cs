@@ -1526,6 +1526,196 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The online service action failed. Please try again..
+        /// </summary>
+        public static string ConsentActionFailed {
+            get {
+                return ResourceManager.GetString("ConsentActionFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to You can still install, update and remove mods without joining. You can join or turn off the service in Settings at any time. Turning it off keeps your device ID on this PC and leaves your ratings in place..
+        /// </summary>
+        public static string ConsentChoice {
+            get {
+                return ResourceManager.GetString("ConsentChoice", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Copy device ID.
+        /// </summary>
+        public static string ConsentCopyId {
+            get {
+                return ResourceManager.GetString("ConsentCopyId", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to What information is shared?.
+        /// </summary>
+        public static string ConsentDataTitle {
+            get {
+                return ResourceManager.GetString("ConsentDataTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Not now.
+        /// </summary>
+        public static string ConsentDecline {
+            get {
+                return ResourceManager.GetString("ConsentDecline", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Device ID.
+        /// </summary>
+        public static string ConsentDeviceId {
+            get {
+                return ResourceManager.GetString("ConsentDeviceId", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Disable online services.
+        /// </summary>
+        public static string ConsentDisable {
+            get {
+                return ResourceManager.GetString("ConsentDisable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to EdgeOne speeds up supported downloads and GitHub API queries. It receives the requested file and repository information. Download quotas apply per device.
+        ///You can also configure a GitHub proxy or a GitHub Token, but not both. EdgeOne is tried first. If it reaches its limit, fails, or does not support a request, the manager automatically falls back to your existing settings. Your Token is only sent directly to GitHub..
+        /// </summary>
+        public static string ConsentEdgeDetails {
+            get {
+                return ResourceManager.GetString("ConsentEdgeDetails", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Use Tencent Cloud EdgeOne acceleration after joining.
+        /// </summary>
+        public static string ConsentEdgeOption {
+            get {
+                return ResourceManager.GetString("ConsentEdgeOption", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Sponsorship keeps this acceleration service running. .
+        /// </summary>
+        public static string ConsentFundingNote {
+            get {
+                return ResourceManager.GetString("ConsentFundingNote", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Enter the original 32-character hexadecimal device ID and a recovery code..
+        /// </summary>
+        public static string ConsentInvalidRecovery {
+            get {
+                return ResourceManager.GetString("ConsentInvalidRecovery", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Join.
+        /// </summary>
+        public static string ConsentJoin {
+            get {
+                return ResourceManager.GetString("ConsentJoin", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to For registration and recovery, the manager sends a hash of the hardware UUID or Windows identifier, never the original value. After a reinstall, a match can automatically restore your original identity and replace its old key..
+        /// </summary>
+        public static string ConsentMachine {
+            get {
+                return ResourceManager.GetString("ConsentMachine", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Original device ID.
+        /// </summary>
+        public static string ConsentOriginalId {
+            get {
+                return ResourceManager.GetString("ConsentOriginalId", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The service uses a random device ID and a public key to verify requests, and your IP address to limit how often you can make them. It receives the IDs of mods you look up and the scores you submit. Your private key and full list of installed mods stay on this PC..
+        /// </summary>
+        public static string ConsentPrivacy {
+            get {
+                return ResourceManager.GetString("ConsentPrivacy", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Join to see how other players rate mods and give your installed mods a score. You can rate each mod once per PC. You can’t change or remove a rating after you submit it..
+        /// </summary>
+        public static string ConsentPurpose {
+            get {
+                return ResourceManager.GetString("ConsentPurpose", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Recover identity.
+        /// </summary>
+        public static string ConsentRecover {
+            get {
+                return ResourceManager.GetString("ConsentRecover", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to One-time recovery code.
+        /// </summary>
+        public static string ConsentRecoveryCode {
+            get {
+                return ResourceManager.GetString("ConsentRecoveryCode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Send the details below privately to the administrator. If the original ID is unknown, check your previous startup logs. Enter the original ID and one-time code provided by the administrator on the same PC. Codes normally expire after 15 minutes..
+        /// </summary>
+        public static string ConsentRecoveryHelp {
+            get {
+                return ResourceManager.GetString("ConsentRecoveryHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Sponsor.
+        /// </summary>
+        public static string ConsentSponsor {
+            get {
+                return ResourceManager.GetString("ConsentSponsor", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Optional online services.
+        /// </summary>
+        public static string ConsentTitle {
+            get {
+                return ResourceManager.GetString("ConsentTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Configure Later.
         /// </summary>
         public static string ContinueAndConfigureLater {
@@ -2515,6 +2705,33 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to EdgeOne hourly quota reached. Retrying in {0} s.
+        /// </summary>
+        public static string EdgeHourlyWait {
+            get {
+                return ResourceManager.GetString("EdgeHourlyWait", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to EdgeOne file verification failed. Switching to the original download source..
+        /// </summary>
+        public static string EdgeIntegrityFailure {
+            get {
+                return ResourceManager.GetString("EdgeIntegrityFailure", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to EdgeOne monthly budget exhausted. Switching to the original download source..
+        /// </summary>
+        public static string EdgeMonthlyLimit {
+            get {
+                return ResourceManager.GetString("EdgeMonthlyLimit", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to edgeone.gh-proxy.com (Tencent Cloud 2).
         /// </summary>
         public static string EdgeOneGhProxyCom {
@@ -2523,6 +2740,15 @@ namespace GHPC_Mod_Manager.Resources {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to EdgeOne download quota reached. Switching to the original download route..
+        /// </summary>
+        public static string EdgeQuotaFallback {
+            get {
+                return ResourceManager.GetString("EdgeQuotaFallback", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to The Mod Manager can&apos;t save its settings in its own folder:
         ///{0}
@@ -3888,7 +4114,7 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Note: Configuring a token will disable proxy acceleration and use direct connection to GitHub.
+        ///   Looks up a localized string similar to A GitHub Token disables the standard GitHub proxy. The Token is used only for direct GitHub API requests..
         /// </summary>
         public static string GitHubApiTokenHint {
             get {
@@ -7217,6 +7443,15 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Device authentication failed. Online requests suspended..
+        /// </summary>
+        public static string OnlineAuthFailed {
+            get {
+                return ResourceManager.GetString("OnlineAuthFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Perform online checks when launching game.
         /// </summary>
         public static string OnlineCheckOnLaunch {
@@ -7225,6 +7460,135 @@ namespace GHPC_Mod_Manager.Resources {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Check your system clock and retry..
+        /// </summary>
+        public static string OnlineClock {
+            get {
+                return ResourceManager.GetString("OnlineClock", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Connecting to online services….
+        /// </summary>
+        public static string OnlineConnecting {
+            get {
+                return ResourceManager.GetString("OnlineConnecting", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Could not connect. Retry later or continue without online services..
+        /// </summary>
+        public static string OnlineConnectionFailed {
+            get {
+                return ResourceManager.GetString("OnlineConnectionFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Copy details for administrator.
+        /// </summary>
+        public static string OnlineCopySupport {
+            get {
+                return ResourceManager.GetString("OnlineCopySupport", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Online service request failed ({0})..
+        /// </summary>
+        public static string OnlineDiagnostic {
+            get {
+                return ResourceManager.GetString("OnlineDiagnostic", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Online services device ID: {0}.
+        /// </summary>
+        public static string OnlineIdentityLog {
+            get {
+                return ResourceManager.GetString("OnlineIdentityLog", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Online services are off..
+        /// </summary>
+        public static string OnlineInactive {
+            get {
+                return ResourceManager.GetString("OnlineInactive", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No valid device identifier. Registration skipped..
+        /// </summary>
+        public static string OnlineNoMachine {
+            get {
+                return ResourceManager.GetString("OnlineNoMachine", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Online services enabled..
+        /// </summary>
+        public static string OnlineReady {
+            get {
+                return ResourceManager.GetString("OnlineReady", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Check the original ID and device. If the code has expired or was already used, request a new one..
+        /// </summary>
+        public static string OnlineRecoveryRejected {
+            get {
+                return ResourceManager.GetString("OnlineRecoveryRejected", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to This device is already registered or its key is unavailable. Contact the administrator for recovery..
+        /// </summary>
+        public static string OnlineRecoveryRequired {
+            get {
+                return ResourceManager.GetString("OnlineRecoveryRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Registration or rebinding is limited. Retry after {0}..
+        /// </summary>
+        public static string OnlineRetryTime {
+            get {
+                return ResourceManager.GetString("OnlineRetryTime", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to GHPC Mod Manager {0}
+        ///Original device ID: {1}
+        ///Error: {2}
+        ///Time (UTC): {3:yyyy-MM-dd HH:mm:ss}.
+        /// </summary>
+        public static string OnlineSupportDetails {
+            get {
+                return ResourceManager.GetString("OnlineSupportDetails", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unknown — please check the original record.
+        /// </summary>
+        public static string OnlineUnknownDevice {
+            get {
+                return ResourceManager.GetString("OnlineUnknownDevice", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Only check installed mods.
         /// </summary>
@@ -8013,6 +8377,141 @@ namespace GHPC_Mod_Manager.Resources {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Could not verify this device. Check your online identity and system time..
+        /// </summary>
+        public static string RatingAuth {
+            get {
+                return ResourceManager.GetString("RatingAuth", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Rate {0} {1:0.#} out of 5 stars? Each device can rate this mod only once. You cannot change or withdraw your rating..
+        /// </summary>
+        public static string RatingConfirm {
+            get {
+                return ResourceManager.GetString("RatingConfirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Rating is disabled for this device..
+        /// </summary>
+        public static string RatingDeviceDisabled {
+            get {
+                return ResourceManager.GetString("RatingDeviceDisabled", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid rating request. Check the mod ID and score..
+        /// </summary>
+        public static string RatingInvalid {
+            get {
+                return ResourceManager.GetString("RatingInvalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Rating limit reached. Try again after {0:T}..
+        /// </summary>
+        public static string RatingLimited {
+            get {
+                return ResourceManager.GetString("RatingLimited", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Loading ratings….
+        /// </summary>
+        public static string RatingLoading {
+            get {
+                return ResourceManager.GetString("RatingLoading", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Awaiting catalog sync.
+        /// </summary>
+        public static string RatingMissing {
+            get {
+                return ResourceManager.GetString("RatingMissing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No ratings yet.
+        /// </summary>
+        public static string RatingNone {
+            get {
+                return ResourceManager.GetString("RatingNone", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Your rating (0–5 stars).
+        /// </summary>
+        public static string RatingScoreLabel {
+            get {
+                return ResourceManager.GetString("RatingScoreLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Could not access the local rating record..
+        /// </summary>
+        public static string RatingStorageError {
+            get {
+                return ResourceManager.GetString("RatingStorageError", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Submit rating.
+        /// </summary>
+        public static string RatingSubmit {
+            get {
+                return ResourceManager.GetString("RatingSubmit", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0:0.#} / 5 ({1:N0}).
+        /// </summary>
+        public static string RatingSummary {
+            get {
+                return ResourceManager.GetString("RatingSummary", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Ratings unavailable.
+        /// </summary>
+        public static string RatingUnavailable {
+            get {
+                return ResourceManager.GetString("RatingUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Could not confirm submission. Your rating may have been recorded. Retry manually later..
+        /// </summary>
+        public static string RatingUnknown {
+            get {
+                return ResourceManager.GetString("RatingUnknown", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to This device has already rated this mod..
+        /// </summary>
+        public static string RatingVoted {
+            get {
+                return ResourceManager.GetString("RatingVoted", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Read configuration item: {0} = {1}{2}.
         /// </summary>
@@ -9521,6 +10020,15 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Step 2: Optional online services.
+        /// </summary>
+        public static string Step2OnlineServices {
+            get {
+                return ResourceManager.GetString("Step2OnlineServices", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Step 3: Game Directory.
         /// </summary>
         public static string Step3GameDirectory {
@@ -9529,6 +10037,24 @@ namespace GHPC_Mod_Manager.Resources {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Step 3: Network Check.
+        /// </summary>
+        public static string Step3NetworkCheck {
+            get {
+                return ResourceManager.GetString("Step3NetworkCheck", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Step 4: Game Directory.
+        /// </summary>
+        public static string Step4GameDirectory {
+            get {
+                return ResourceManager.GetString("Step4GameDirectory", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Step 4: MelonLoader Environment Check.
         /// </summary>
@@ -9548,6 +10074,15 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Step 5: MelonLoader Environment Check.
+        /// </summary>
+        public static string Step5MelonLoaderCheck {
+            get {
+                return ResourceManager.GetString("Step5MelonLoaderCheck", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Step 6: First Run Guide.
         /// </summary>
         public static string Step6FirstRunGuide {
@@ -9557,6 +10092,24 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Step 6: Install MelonLoader.
+        /// </summary>
+        public static string Step6InstallMelonLoader {
+            get {
+                return ResourceManager.GetString("Step6InstallMelonLoader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Step 7: First Run Guide.
+        /// </summary>
+        public static string Step7FirstRunGuide {
+            get {
+                return ResourceManager.GetString("Step7FirstRunGuide", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Step 7: Wait for Game Exit.
         /// </summary>
         public static string Step7WaitGameExit {
@@ -9565,6 +10118,15 @@ namespace GHPC_Mod_Manager.Resources {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Step 8: Wait for Game Exit.
+        /// </summary>
+        public static string Step8WaitGameExit {
+            get {
+                return ResourceManager.GetString("Step8WaitGameExit", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Stop.
         /// </summary>

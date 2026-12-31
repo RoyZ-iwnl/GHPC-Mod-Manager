@@ -70,7 +70,6 @@ public class TrackedFileOperations
             bool shouldExclude = excludePatterns?.Any(pattern => entryKey.Contains(pattern)) == true;
             if (shouldExclude)
             {
-                _loggingService.LogInfo(Strings.DirectoryCopyExcludingFile, entryKey);
                 skippedCount++;
                 continue;
             }
@@ -80,35 +79,20 @@ public class TrackedFileOperations
             destinationPath = PathSecurityHelper.EnsurePathInsideDirectory(destinationPath, targetDirectory);
             var destinationDir = Path.GetDirectoryName(destinationPath);
 
-            _loggingService.LogInfo(Strings.ZipProcessingEntry, entryKey, destinationPath);
-
             if (!string.IsNullOrEmpty(destinationDir))
-            {
                 Directory.CreateDirectory(destinationDir);
-                _loggingService.LogInfo(Strings.ZipCreatedDirectory, destinationDir);
-            }
 
             // 检查是否覆盖现有文件
             bool isOverwrite = File.Exists(destinationPath);
             string? originalHash = null;
 
             if (isOverwrite)
-            {
                 originalHash = await CalculateFileHashAsync(destinationPath);
-                _loggingService.LogInfo(Strings.FileCopyOverwriting,
-                    destinationPath, originalHash);
-            }
-            else
-            {
-                _loggingService.LogInfo(Strings.FileCopyCreatingNew, destinationPath);
-            }
 
             // 解压文件
             try
             {
                 entry.WriteToFile(destinationPath);
-                _loggingService.LogInfo(Strings.ZipExtractedSuccessfully,
-                    destinationPath, entry.Size);
             }
             catch (Exception ex)
             {
@@ -150,16 +134,12 @@ public class TrackedFileOperations
         foreach (var entry in archive.Entries)
         {
             if (string.IsNullOrEmpty(entry.Name))
-            {
-                _loggingService.LogInfo(Strings.ZipSkippingDirectory, entry.FullName);
                 continue;
-            }
 
             // 检查排除模式
             bool shouldExclude = excludePatterns?.Any(pattern => entry.FullName.Contains(pattern)) == true;
             if (shouldExclude)
             {
-                _loggingService.LogInfo(Strings.DirectoryCopyExcludingFile, entry.FullName);
                 skippedCount++;
                 continue;
             }
@@ -169,35 +149,20 @@ public class TrackedFileOperations
             destinationPath = PathSecurityHelper.EnsurePathInsideDirectory(destinationPath, targetDirectory);
             var destinationDir = Path.GetDirectoryName(destinationPath);
 
-            _loggingService.LogInfo(Strings.ZipProcessingEntry, entry.FullName, destinationPath);
-
             if (!string.IsNullOrEmpty(destinationDir))
-            {
                 Directory.CreateDirectory(destinationDir);
-                _loggingService.LogInfo(Strings.ZipCreatedDirectory, destinationDir);
-            }
 
             // 检查是否覆盖现有文件
             bool isOverwrite = File.Exists(destinationPath);
             string? originalHash = null;
 
             if (isOverwrite)
-            {
                 originalHash = await CalculateFileHashAsync(destinationPath);
-                _loggingService.LogInfo(Strings.FileCopyOverwriting,
-                    destinationPath, originalHash);
-            }
-            else
-            {
-                _loggingService.LogInfo(Strings.FileCopyCreatingNew, destinationPath);
-            }
 
             // 解压文件
             try
             {
                 entry.ExtractToFile(destinationPath, true);
-                _loggingService.LogInfo(Strings.ZipExtractedSuccessfully,
-                    destinationPath, entry.Length);
             }
             catch (Exception ex)
             {
@@ -237,15 +202,7 @@ public class TrackedFileOperations
         string? originalHash = null;
 
         if (isOverwrite)
-        {
             originalHash = await CalculateFileHashAsync(targetPath);
-            _loggingService.LogInfo(Strings.FileCopyOverwriting,
-                targetPath, originalHash);
-        }
-        else
-        {
-            _loggingService.LogInfo(Strings.FileCopyCreatingNew, targetPath);
-        }
 
         // 确保目标目录存在
         var targetDir = Path.GetDirectoryName(targetPath);

@@ -570,7 +570,7 @@
     <value>游戏运行中</value>
   </data>
   <data name="SetupWizardTitle" xml:space="preserve">
-    <value>GHPC模组管理器始化向导</value>
+    <value>GHPC模组管理器初始化向导</value>
   </data>
   <data name="Step1LanguageSelection" xml:space="preserve">
     <value>步骤 1: 选择语言</value>
@@ -2752,7 +2752,7 @@
     <value>可选。检查新版本已不再使用GitHub API。一次安装或更新大量Mod时，Token可将上限从每小时60次提高到5000次。</value>
   </data>
   <data name="GitHubApiTokenHint" xml:space="preserve">
-    <value>注意：配置token后将禁用代理加速，直连GitHub</value>
+    <value>配置 GitHub Token 后会禁用普通 GitHub 代理，不影响 EdgeOne 优先加速。Token 仅用于直连 GitHub API。</value>
   </data>
   <data name="GitHubApiTokenGetUrl" xml:space="preserve">
     <value>在GitHub上创建Token</value>
@@ -3631,4 +3631,194 @@
   <data name="CfgDirty" xml:space="preserve"><value>有未保存的修改</value></data>
   <data name="CfgMissing" xml:space="preserve"><value>未找到匹配的配置段。取消勾选筛选项可编辑完整文件。</value></data>
   <data name="CfgInvalidFile" xml:space="preserve"><value>文件存在 TOML 语法错误，无法隔离配置段。请切换到完整文件模式修复。</value></data>
+  <data name="OnlineInactive" xml:space="preserve">
+    <value>未加入线上服务。</value>
+  </data>
+  <data name="OnlineConnecting" xml:space="preserve">
+    <value>正在连接线上服务…</value>
+  </data>
+  <data name="OnlineReady" xml:space="preserve">
+    <value>已加入线上服务。</value>
+  </data>
+  <data name="OnlineIdentityLog" xml:space="preserve">
+    <value>线上服务身份码：{0}</value>
+  </data>
+  <data name="OnlineRecoveryRequired" xml:space="preserve">
+    <value>设备已注册或密钥不可用，请联系管理员恢复。</value>
+  </data>
+  <data name="OnlineConnectionFailed" xml:space="preserve">
+    <value>线上服务暂不可用，可稍后重试或继续使用原有功能。</value>
+  </data>
+  <data name="OnlineDiagnostic" xml:space="preserve">
+    <value>线上服务请求失败（{0}）。</value>
+  </data>
+  <data name="OnlineNoMachine" xml:space="preserve">
+    <value>无法获取有效设备标识，已跳过注册。</value>
+  </data>
+  <data name="OnlineRetryTime" xml:space="preserve">
+    <value>注册或重绑受限，请在 {0} 后重试。</value>
+  </data>
+  <data name="OnlineClock" xml:space="preserve">
+    <value>请校准系统时间后重试。</value>
+  </data>
+  <data name="OnlineAuthFailed" xml:space="preserve">
+    <value>设备认证失败，已暂停认证请求。</value>
+  </data>
+  <data name="ConsentTitle" xml:space="preserve">
+    <value>可选线上服务</value>
+  </data>
+  <data name="ConsentPurpose" xml:space="preserve">
+    <value>加入后，你可以查看其他玩家的评分，也能给已安装的 Mod 打分。每台电脑对同一个 Mod 只能打一次分，提交后不能修改或撤回。</value>
+  </data>
+  <data name="ConsentChoice" xml:space="preserve">
+    <value>不加入也能照常安装、更新和卸载 Mod。你可以随时在设置中加入或停用服务。停用后，本机的身份码和已提交的评分都会保留。</value>
+  </data>
+  <data name="ConsentDataTitle" xml:space="preserve">
+    <value>会发送哪些信息？</value>
+  </data>
+  <data name="ConsentMachine" xml:space="preserve">
+    <value>注册或恢复时，管理器只发送硬件 UUID 或 Windows 标识的哈希值，不发送原始标识。重装后若匹配已有设备，可自动恢复原身份并替换旧密钥。</value>
+  </data>
+  <data name="ConsentPrivacy" xml:space="preserve">
+    <value>查询评分时会发送对应的 Mod 编号，打分时还会发送分数。服务用随机身份码和公钥确认请求来自这台电脑，并按 IP 地址限制请求次数。私钥和完整的已安装 Mod 列表不会上传。</value>
+  </data>
+  <data name="ConsentEdgeOption" xml:space="preserve">
+    <value>使用腾讯云 EdgeOne 下载加速（可选）</value>
+  </data>
+  <data name="ConsentEdgeDetails" xml:space="preserve">
+    <value>EdgeOne 可加速支持的文件下载和 GitHub API 查询。服务会收到请求的文件和项目信息，下载额度按设备计算。
+开启 EdgeOne 后，仍可使用普通 GitHub 代理或 GitHub Token，二者不能同时使用。管理器优先使用 EdgeOne，达到限额、请求失败或不支持加速时，自动按原有设置回退。Token 仅在直连 GitHub 时使用。</value>
+  </data>
+  <data name="ConsentFundingNote" xml:space="preserve">
+    <value>加速服务由用户赞助维持。</value>
+  </data>
+  <data name="ConsentSponsor" xml:space="preserve">
+    <value>赞助</value>
+  </data>
+  <data name="ConsentJoin" xml:space="preserve">
+    <value>加入</value>
+  </data>
+  <data name="ConsentDecline" xml:space="preserve">
+    <value>暂不加入</value>
+  </data>
+  <data name="ConsentDisable" xml:space="preserve">
+    <value>停用线上服务</value>
+  </data>
+  <data name="ConsentDeviceId" xml:space="preserve">
+    <value>身份码</value>
+  </data>
+  <data name="ConsentCopyId" xml:space="preserve">
+    <value>复制身份码</value>
+  </data>
+  <data name="ConsentRecoveryHelp" xml:space="preserve">
+    <value>请私下将下方信息发给管理员。若原设备 ID 未知，可从旧版启动日志中查找身份码。请在原电脑上填写管理员核实的原设备 ID 和一次性恢复码，恢复码默认 15 分钟有效。</value>
+  </data>
+  <data name="ConsentOriginalId" xml:space="preserve">
+    <value>原身份码</value>
+  </data>
+  <data name="ConsentRecoveryCode" xml:space="preserve">
+    <value>一次性恢复码</value>
+  </data>
+  <data name="ConsentRecover" xml:space="preserve">
+    <value>恢复身份</value>
+  </data>
+  <data name="ConsentInvalidRecovery" xml:space="preserve">
+    <value>请输入原来的 32 位十六进制身份码和恢复码。</value>
+  </data>
+  <data name="ConsentActionFailed" xml:space="preserve">
+    <value>线上服务操作失败，请重试。</value>
+  </data>
+  <data name="Step2OnlineServices" xml:space="preserve">
+    <value>步骤 2: 可选线上服务</value>
+  </data>
+  <data name="Step3NetworkCheck" xml:space="preserve">
+    <value>步骤 3: 网络检查</value>
+  </data>
+  <data name="Step4GameDirectory" xml:space="preserve">
+    <value>步骤 4: 游戏目录</value>
+  </data>
+  <data name="Step5MelonLoaderCheck" xml:space="preserve">
+    <value>步骤 5: MelonLoader 环境检测</value>
+  </data>
+  <data name="Step6InstallMelonLoader" xml:space="preserve">
+    <value>步骤 6: 安装 MelonLoader</value>
+  </data>
+  <data name="Step7FirstRunGuide" xml:space="preserve">
+    <value>步骤 7: 首次运行引导</value>
+  </data>
+  <data name="Step8WaitGameExit" xml:space="preserve">
+    <value>步骤 8: 等待游戏退出</value>
+  </data>
+  <data name="EdgeHourlyWait" xml:space="preserve">
+    <value>EdgeOne 小时配额已用尽，{0} 秒后重试</value>
+  </data>
+  <data name="EdgeMonthlyLimit" xml:space="preserve">
+    <value>EdgeOne 本月流量预算已用尽，已切换至原下载渠道。</value>
+  </data>
+  <data name="EdgeIntegrityFailure" xml:space="preserve">
+    <value>EdgeOne 文件校验失败，已切换至原下载渠道。</value>
+  </data>
+  <data name="RatingLoading" xml:space="preserve">
+    <value>正在加载评分…</value>
+  </data>
+  <data name="RatingNone" xml:space="preserve">
+    <value>暂无评分</value>
+  </data>
+  <data name="RatingSummary" xml:space="preserve">
+    <value>{0:0.#} 星（{1:N0} 人）</value>
+  </data>
+  <data name="RatingUnavailable" xml:space="preserve">
+    <value>评分暂不可用</value>
+  </data>
+  <data name="RatingScoreLabel" xml:space="preserve">
+    <value>你的评分（0–5 星）</value>
+  </data>
+  <data name="RatingSubmit" xml:space="preserve">
+    <value>提交评分</value>
+  </data>
+  <data name="RatingConfirm" xml:space="preserve">
+    <value>确认给 {0} 评 {1:0.#} 星（满分 5 星）？每台设备只能对此 Mod 评分一次，不可修改或撤回。</value>
+  </data>
+  <data name="RatingVoted" xml:space="preserve">
+    <value>此设备已评价该 Mod。</value>
+  </data>
+  <data name="RatingUnknown" xml:space="preserve">
+    <value>未能确认提交结果，评分可能已记录。请稍后手动重试。</value>
+  </data>
+  <data name="RatingLimited" xml:space="preserve">
+    <value>评分次数达到上限，请在 {0:T} 后重试。</value>
+  </data>
+  <data name="RatingDeviceDisabled" xml:space="preserve">
+    <value>此设备已被禁止评分。</value>
+  </data>
+  <data name="RatingAuth" xml:space="preserve">
+    <value>设备验证失败，请检查线上身份和系统时间。</value>
+  </data>
+  <data name="RatingInvalid" xml:space="preserve">
+    <value>评分请求无效，请检查 Mod ID 和分值。</value>
+  </data>
+  <data name="RatingMissing" xml:space="preserve">
+    <value>等待评分目录同步</value>
+  </data>
+  <data name="RatingStorageError" xml:space="preserve">
+    <value>无法访问本地评分记录。</value>
+  </data>
+  <data name="OnlineCopySupport" xml:space="preserve">
+    <value>一键复制管理员排查信息</value>
+  </data>
+  <data name="OnlineSupportDetails" xml:space="preserve">
+    <value>GHPC Mod Manager {0}
+原设备 ID：{1}
+错误码：{2}
+时间（UTC）：{3:yyyy-MM-dd HH:mm:ss}</value>
+  </data>
+  <data name="OnlineUnknownDevice" xml:space="preserve">
+    <value>未知，请管理员核对原记录</value>
+  </data>
+  <data name="OnlineRecoveryRejected" xml:space="preserve">
+    <value>恢复失败。请核对原设备 ID 和当前设备；恢复码已过期或已使用时，请重新申请。</value>
+  </data>
+  <data name="EdgeQuotaFallback" xml:space="preserve">
+    <value>EdgeOne 下载额度已用完，正在按原有设置切换下载渠道。</value>
+  </data>
 </root>

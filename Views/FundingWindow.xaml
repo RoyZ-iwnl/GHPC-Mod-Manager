@@ -108,7 +108,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <TextBlock Text="{Binding}"
-                                               HorizontalAlignment="Center"
+                                               HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
                                                Margin="0,14"
                                                FontFamily="{DynamicResource DefaultFontFamily}"
                                                FontSize="{DynamicResource HeadlineSmall}"

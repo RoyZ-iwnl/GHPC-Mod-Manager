@@ -111,8 +111,11 @@ public partial class ModBrowserViewModel : ObservableObject
 
     public string RedownloadReinstallText => Strings.ResourceManager.GetString("RedownloadReinstall", Strings.Culture) ?? "Redownload & Reinstall";
 
-    public ModBrowserViewModel(IModManagerService modManagerService, ILoggingService loggingService, ISettingsService settingsService, IMelonLoaderService melonLoaderService, IUpdateService updateService, IProcessService processService)
+    public IModRatingService Ratings { get; }
+
+    public ModBrowserViewModel(IModManagerService modManagerService, ILoggingService loggingService, ISettingsService settingsService, IMelonLoaderService melonLoaderService, IUpdateService updateService, IProcessService processService, IModRatingService ratings)
     {
+        Ratings = ratings;
         _modManagerService = modManagerService;
         _loggingService = loggingService;
         _settingsService = settingsService;

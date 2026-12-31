@@ -58,14 +58,18 @@ public sealed class DownloadQueueService : IDownloadQueueService
         private static TaskCompletionSource<byte[]> NewCompletionSource() =>
             new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        public void ResetForRetry()
+        public DateTimeOffset? RetryAt { get; set; }
+        public string? QuotaScope { get; set; }
+
+        public void Prepare(bool retry)
         {
             Cancellation.Dispose();
             Cancellation = new CancellationTokenSource();
-            Completion = NewCompletionSource();
+            // 暂停和配额等待必须保留原安装调用正在等待的 Task。
+            if (retry) Completion = NewCompletionSource();
             PauseRequested = false;
             CancelRequested = false;
-            IsRunning = false;
+            Item.ErrorMessage = string.Empty;
         }
     }
 
@@ -78,6 +82,10 @@ public sealed class DownloadQueueService : IDownloadQueueService
         public long? ExpectedSize { get; set; }
         public string? ExpectedDigest { get; set; }
         public string? AssetName { get; set; }
+        public string? ReleaseTag { get; set; }
+        public bool? PreRelease { get; set; }
+        public DateTimeOffset? RetryAt { get; set; }
+        public string? QuotaScope { get; set; }
         public DateTime EnqueuedAt { get; set; }
         public DownloadTaskStatus Status { get; set; }
         public double Progress { get; set; }
@@ -124,8 +132,12 @@ public sealed class DownloadQueueService : IDownloadQueueService
     public event EventHandler? QueueChanged;
     public event EventHandler<string>? TaskEnqueued;
 
-    public DownloadQueueService(ISettingsService settingsService, ILoggingService loggingService)
+    private readonly IEdgeService _edge;
+    private readonly SemaphoreSlim _writeLock = new(1);
+
+    public DownloadQueueService(ISettingsService settingsService, ILoggingService loggingService, IEdgeService edge)
     {
+        _edge = edge;
         _settingsService = settingsService;
         _loggingService = loggingService;
         _maxConcurrentDownloads = Math.Clamp(settingsService.Settings.MaxConcurrentDownloads, 1, 3);
@@ -201,6 +213,9 @@ public sealed class DownloadQueueService : IDownloadQueueService
                 return;
 
             entry.PauseRequested = true;
+            entry.RetryAt = null;
+            entry.Item.ErrorMessage = string.Empty;
+            entry.Item.SpeedBytesPerSecond = 0;
             entry.Item.Status = DownloadTaskStatus.Paused;
             entry.Cancellation.Cancel();
         }
@@ -218,7 +233,7 @@ public sealed class DownloadQueueService : IDownloadQueueService
             if (entry == null || entry.Item.Status != DownloadTaskStatus.Paused)
                 return;
 
-            entry.ResetForRetry();
+            entry.Prepare(retry: false);
             entry.Item.Status = DownloadTaskStatus.Pending;
         }
 
@@ -238,6 +253,8 @@ public sealed class DownloadQueueService : IDownloadQueueService
 
             entry.CancelRequested = true;
             entry.Cancellation.Cancel();
+            entry.RetryAt = null;
+            entry.Item.ErrorMessage = string.Empty;
             entry.Item.Status = DownloadTaskStatus.Cancelled;
             entry.Completion.TrySetCanceled();
         }
@@ -268,8 +285,7 @@ public sealed class DownloadQueueService : IDownloadQueueService
                 return;
             }
 
-            entry.ResetForRetry();
-            entry.Item.ErrorMessage = string.Empty;
+            entry.Prepare(retry: true);
             entry.Item.Progress = 0;
             entry.Item.BytesReceived = 0;
             entry.Item.SpeedBytesPerSecond = 0;
@@ -358,9 +374,11 @@ public sealed class DownloadQueueService : IDownloadQueueService
             if (_disposed)
                 return;
 
+            foreach (var waiting in _entries.Where(e => e.RetryAt.HasValue && e.Item.Status == DownloadTaskStatus.Pending))
+                UpdateQuotaWait(waiting);
             var capacity = Math.Max(0, _maxConcurrentDownloads - _activeDownloads);
             toStart = _entries
-                .Where(e => !e.IsRunning && e.Downloader != null && e.Item.Status == DownloadTaskStatus.Pending)
+                .Where(e => !e.IsRunning && e.RetryAt == null && e.Downloader != null && e.Item.Status == DownloadTaskStatus.Pending)
                 .OrderByDescending(e => e.Item.Priority)
                 .ThenBy(e => e.Item.EnqueuedAt)
                 .Take(capacity)
@@ -384,21 +402,36 @@ public sealed class DownloadQueueService : IDownloadQueueService
         }
     }
 
+    private void UpdateQuotaWait(QueueEntry entry)
+    {
+        var seconds = Math.Ceiling((entry.RetryAt!.Value - DateTimeOffset.UtcNow).TotalSeconds);
+        if (seconds <= 0 || !_edge.Enabled || entry.QuotaScope != _edge.QuotaScope)
+        {
+            entry.RetryAt = null;
+            entry.Item.ErrorMessage = string.Empty;
+        }
+        else entry.Item.ErrorMessage = string.Format(Strings.EdgeHourlyWait, seconds);
+    }
+
     private async Task RunEntryAsync(QueueEntry entry)
     {
+        var cancellation = entry.Cancellation;
+        var quotaScope = _edge.QuotaScope;
         try
         {
             var downloader = entry.Downloader;
             if (downloader == null)
                 throw new InvalidOperationException(Text("DownloadRetryUnavailable"));
 
-            var progress = new Progress<DownloadProgress>(value => UpdateProgress(entry, value));
-            var data = await downloader(progress, entry.Cancellation.Token);
+            var progress = new Progress<DownloadProgress>(value => UpdateProgress(entry, cancellation, value));
+            var data = await downloader(progress, cancellation.Token);
 
             lock (_gate)
             {
-                if (!entry.CancelRequested && !entry.PauseRequested)
+                if (entry.Cancellation == cancellation && !entry.CancelRequested && !entry.PauseRequested)
                 {
+                    entry.Item.BytesReceived = entry.Item.TotalBytes = data.LongLength;
+                    entry.CallerProgress?.Report(new DownloadProgress { BytesReceived = data.Length, TotalBytes = data.Length, ProgressPercentage = 100 });
                     entry.Item.Status = DownloadTaskStatus.Completed;
                     entry.Item.Progress = 100;
                     entry.Item.SpeedBytesPerSecond = 0;
@@ -419,10 +452,23 @@ public sealed class DownloadQueueService : IDownloadQueueService
                 }
             }
         }
+        catch (EdgeQuotaException ex)
+        {
+            lock (_gate)
+            {
+                if (entry.Cancellation != cancellation || entry.CancelRequested || entry.PauseRequested) return;
+                entry.QuotaScope = quotaScope;
+                entry.RetryAt = ex.Until;
+                entry.Item.Status = DownloadTaskStatus.Pending;
+                entry.Item.SpeedBytesPerSecond = 0;
+                UpdateQuotaWait(entry);
+            }
+        }
         catch (OperationCanceledException)
         {
             lock (_gate)
             {
+                if (entry.Cancellation != cancellation) return;
                 if (entry.CancelRequested)
                     entry.Completion.TrySetCanceled();
                 else if (entry.PauseRequested)
@@ -435,6 +481,7 @@ public sealed class DownloadQueueService : IDownloadQueueService
         {
             lock (_gate)
             {
+                if (entry.Cancellation != cancellation || entry.PauseRequested) return;
                 MarkFailed(entry, ex.Message);
             }
             _loggingService.LogError(ex, "Download queue task failed: {0}", entry.Item.FileName);
@@ -453,11 +500,11 @@ public sealed class DownloadQueueService : IDownloadQueueService
         }
     }
 
-    private void UpdateProgress(QueueEntry entry, DownloadProgress progress)
+    private void UpdateProgress(QueueEntry entry, CancellationTokenSource cancellation, DownloadProgress progress)
     {
         lock (_gate)
         {
-            if (entry.Item.Status == DownloadTaskStatus.Cancelled)
+            if (entry.Cancellation != cancellation || entry.Item.Status != DownloadTaskStatus.Downloading)
                 return;
 
             entry.Item.BytesReceived = progress.BytesReceived;
@@ -508,6 +555,7 @@ public sealed class DownloadQueueService : IDownloadQueueService
             _speedHistory = history;
         }
 
+        ScheduleDownloads();
         RaiseQueueChanged();
     }
 
@@ -557,6 +605,8 @@ public sealed class DownloadQueueService : IDownloadQueueService
                     entry = new QueueEntry
                     {
                         Item = item,
+                        RetryAt = record.RetryAt,
+                        QuotaScope = record.QuotaScope,
                         Request = new DownloadRequest
                         {
                             Url = item.Url,
@@ -564,7 +614,9 @@ public sealed class DownloadQueueService : IDownloadQueueService
                             Source = item.Source,
                             ExpectedSize = item.ExpectedSize,
                             ExpectedDigest = item.ExpectedDigest,
-                            AssetName = item.AssetName
+                            AssetName = item.AssetName,
+                            ReleaseTag = record.ReleaseTag,
+                            PreRelease = record.PreRelease
                         }
                     };
                     _entries.Add(entry);
@@ -591,8 +643,14 @@ public sealed class DownloadQueueService : IDownloadQueueService
         List<PersistedDownload> records;
         lock (_gate)
         {
-            records = _taskList.Select(item => new PersistedDownload
+            records = (from entry in _entries
+                       let item = entry.Item
+                       select new PersistedDownload
             {
+                ReleaseTag = entry.Request.ReleaseTag,
+                PreRelease = entry.Request.PreRelease,
+                RetryAt = entry.RetryAt,
+                QuotaScope = entry.RetryAt.HasValue ? entry.QuotaScope : null,
                 Id = item.Id,
                 Url = item.Url,
                 FileName = item.FileName,
@@ -608,22 +666,24 @@ public sealed class DownloadQueueService : IDownloadQueueService
                 Priority = item.Priority,
                 ErrorMessage = item.ErrorMessage
             }).ToList();
+            _ = WriteQueueAsync(records);
         }
-
-        _ = WriteQueueAsync(records);
     }
 
     private async Task WriteQueueAsync(List<PersistedDownload> records)
     {
+        await _writeLock.WaitAsync().ConfigureAwait(false);
         try
         {
             var json = JsonConvert.SerializeObject(records, Formatting.Indented);
-            await File.WriteAllTextAsync(QueuePath, json);
+            await File.WriteAllTextAsync(QueuePath + ".tmp", json).ConfigureAwait(false);
+            File.Move(QueuePath + ".tmp", QueuePath, overwrite: true);
         }
         catch (Exception ex)
         {
             _loggingService.LogWarning("Failed to save download queue: {0}", ex.Message);
         }
+        finally { _writeLock.Release(); }
     }
 
     private string QueuePath => Path.Combine(_settingsService.AppDataPath, "download_queue.json");

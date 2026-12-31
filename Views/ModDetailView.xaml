@@ -5,6 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:converters="clr-namespace:GHPC_Mod_Manager.Converters"
              xmlns:resources="clr-namespace:GHPC_Mod_Manager.Resources"
+             xmlns:views="clr-namespace:GHPC_Mod_Manager.Views"
              mc:Ignorable="d"
              d:DesignHeight="720"
              d:DesignWidth="1180">
@@ -48,6 +49,56 @@
                     <TextBlock Text="{Binding Mod.InstalledListAuthorDisplay}"
                                Style="{StaticResource MonoMetaValueTextStyle}"
                                Foreground="{DynamicResource OnSurfaceVariantBrush}"/>
+
+                    <StackPanel Margin="0,8,0,0">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Rating}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <WrapPanel>
+                            <views:RatingStars Style="{StaticResource RatingStarsStyle}" Value="{Binding Rating.Average}"
+                                               Width="100" Height="20"/>
+                            <TextBlock Text="{Binding Rating.Summary}" Margin="6,0,12,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource OnSurfaceBrush}"/>
+                        </WrapPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="{Binding Mod.IsInstalled, Converter={StaticResource BoolToVis}}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Rating.Voted}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsManaging}" Value="True">
+                                                <Setter Property="IsEnabled" Value="False"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsInstalling}" Value="True">
+                                                <Setter Property="IsEnabled" Value="False"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <TextBlock Text="{x:Static resources:Strings.RatingScoreLabel}" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource OnSurfaceVariantBrush}"/>
+                                <views:RatingStars x:Name="ScorePicker" Style="{StaticResource RatingStarsStyle}" Margin="8,0,0,0"
+                                                   Width="160" Height="32" Focusable="True" IsHitTestVisible="True" Cursor="Hand"
+                                                   AutomationProperties.Name="{x:Static resources:Strings.RatingScoreLabel}"
+                                                   IsEnabled="{Binding Rating.CanSelect}"
+                                                   Value="{Binding Rating.Selection, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Text="{Binding Preview, ElementName=ScorePicker, TargetNullValue=0, StringFormat={}{0:0.#}}"
+                                           Width="30" Margin="6,0" VerticalAlignment="Center" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource OnSurfaceBrush}"/>
+                                <Button Content="{x:Static resources:Strings.RatingSubmit}" Style="{DynamicResource FilledButtonStyle}"
+                                        IsEnabled="{Binding Rating.CanSubmit}" Command="{Binding SubmitRatingCommand}"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Rating.Message}" TextWrapping="Wrap" Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                   Visibility="{Binding Rating.Message, Converter={StaticResource StrToVis}}"/>
+                    </StackPanel>
 
                     <WrapPanel Margin="0,14,0,0">
                         <Border Style="{DynamicResource BadgeBorderStyle}"

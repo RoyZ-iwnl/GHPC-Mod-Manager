@@ -6,6 +6,7 @@
              xmlns:converters="clr-namespace:GHPC_Mod_Manager.Converters"
              xmlns:resources="clr-namespace:GHPC_Mod_Manager.Resources"
              xmlns:viewmodels="clr-namespace:GHPC_Mod_Manager.ViewModels"
+             xmlns:views="clr-namespace:GHPC_Mod_Manager.Views"
              mc:Ignorable="d"
              d:DesignHeight="720"
              d:DesignWidth="1180">
@@ -18,6 +19,7 @@
         <converters:GameVersionMatchBoolConverter x:Key="GameVersionMatchBool"/>
         <converters:ResponsiveColumnCountConverter x:Key="ColumnCount"/>
         <converters:ModRowsConverter x:Key="ModRows"/>
+        <converters:ModRatingConverter x:Key="RatingConverter"/>
         <converters:CollectionSummaryConverter x:Key="CollectionSummaryConverter"/>
 
         <Style x:Key="DenseBrowserCardStyle" TargetType="Border" BasedOn="{StaticResource PageSectionCardStyle}">
@@ -346,6 +348,34 @@
                                                                HorizontalAlignment="Right"
                                                                Margin="0,4,0,0"
                                                                Visibility="{Binding LatestVersionWithDate, Converter={StaticResource StrToVis}}"/>
+                                                    <ContentControl HorizontalAlignment="Right">
+                                                        <ContentControl.Content>
+                                                            <MultiBinding Converter="{StaticResource RatingConverter}" Mode="OneWay">
+                                                                <Binding/>
+                                                                <Binding Path="DataContext.Ratings" RelativeSource="{RelativeSource AncestorType=UserControl}"/>
+                                                                <Binding Path="DataContext.Ratings.Session" RelativeSource="{RelativeSource AncestorType=UserControl}"/>
+                                                            </MultiBinding>
+                                                        </ContentControl.Content>
+                                                        <ContentControl.Style>
+                                                            <Style TargetType="ContentControl">
+                                                                <Style.Triggers>
+                                                                    <Trigger Property="Content" Value="{x:Null}">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    </Trigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </ContentControl.Style>
+                                                        <ContentControl.ContentTemplate>
+                                                            <DataTemplate>
+                                                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                                                    <views:RatingStars Style="{StaticResource RatingStarsStyle}" Value="{Binding Average}"
+                                                                                       Width="70" Height="14"/>
+                                                                    <TextBlock Text="{Binding Summary}" Margin="5,0,0,0" FontSize="12"
+                                                                               VerticalAlignment="Center" Foreground="{DynamicResource OnSurfaceBrush}"/>
+                                                                </StackPanel>
+                                                            </DataTemplate>
+                                                        </ContentControl.ContentTemplate>
+                                                    </ContentControl>
                                                 </StackPanel>
                                                 <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top">
                                                     <Button Padding="0"

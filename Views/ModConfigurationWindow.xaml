@@ -80,9 +80,9 @@
                 <TextBlock Text="MOD CONFIGURATION"
                            Style="{StaticResource HeroEyebrowTextStyle}"/>
                 <TextBlock Margin="0,6,0,8"
-                           Text="{Binding ModDisplayName}"
+                           Text="{Binding ModDisplayName}" TextTrimming="CharacterEllipsis" ToolTip="{Binding ModDisplayName}"
                            Style="{StaticResource PageTitleTextStyle}"/>
-                <TextBlock Text="{Binding ModId}"
+                <TextBlock Text="{Binding ModId}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding ModId}"
                            Style="{StaticResource MonoMetaValueTextStyle}"
                            Foreground="{DynamicResource OnSurfaceVariantBrush}"/>
             </StackPanel>
@@ -90,10 +90,11 @@
         </Border>
 
         <DockPanel Grid.Row="1" Margin="0,16" Visibility="{Binding CodeMode, Converter={StaticResource BooleanToVisibilityConverter}}">
-            <TextBlock DockPanel.Dock="Top" Text="{x:Static resources:Strings.CfgAll}" Margin="0,0,0,8"
+            <TextBlock DockPanel.Dock="Top" Text="{x:Static resources:Strings.CfgAll}" Margin="0,0,0,8" TextWrapping="Wrap"
                        Foreground="{DynamicResource WarningBrush}" Visibility="{Binding WarnFull, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-            <TextBlock DockPanel.Dock="Bottom" Text="{Binding Diagnostic}" Margin="0,8,0,0" TextWrapping="Wrap" MaxHeight="64"
-                       Foreground="{DynamicResource ErrorBrush}"/>
+            <ScrollViewer DockPanel.Dock="Bottom" Margin="0,8,0,0" MaxHeight="96" Style="{StaticResource DialogScrollViewerStyle}">
+                <TextBlock Text="{Binding Diagnostic}" TextWrapping="Wrap" Foreground="{DynamicResource ErrorBrush}"/>
+            </ScrollViewer>
             <avalon:TextEditor x:Name="Editor" FontFamily="Consolas" FontSize="16" Padding="10"
                                Background="{DynamicResource SurfaceBrush}" Foreground="{DynamicResource OnSurfaceBrush}"
                                LineNumbersForeground="{DynamicResource OnSurfaceVariantBrush}" ShowLineNumbers="True"
@@ -185,8 +186,8 @@
                                                     Visibility="{Binding IsStandaloneComment, Converter={StaticResource ConfigurationItemTypeConverter}, ConverterParameter=Configuration}">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="320"/>
-                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="2*" MaxWidth="320"/>
+                                                        <ColumnDefinition Width="3*"/>
                                                     </Grid.ColumnDefinitions>
 
                                                     <StackPanel Grid.Column="0"
@@ -227,9 +228,9 @@
                                                                       Visibility="{Binding IsMultipleChoiceType, Converter={StaticResource BooleanToVisibilityConverter}}">
                                                             <ItemsControl.ItemTemplate>
                                                                 <DataTemplate>
-                                                                    <CheckBox Content="{Binding Name}"
-                                                                              IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                                                              Margin="0,0,0,6"/>
+                                                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" Margin="0,0,0,6">
+                                                                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap"/>
+                                                                    </CheckBox>
                                                                 </DataTemplate>
                                                             </ItemsControl.ItemTemplate>
                                                         </ItemsControl>
@@ -255,7 +256,7 @@
                 </Grid.ColumnDefinitions>
 
                 <TextBlock Grid.Column="0"
-                           Text="{Binding StatusMessage}" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusMessage}"
+                           Text="{Binding StatusMessage}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusMessage}"
                            VerticalAlignment="Center"
                            Style="{StaticResource PageSectionHintTextStyle}"/>
 

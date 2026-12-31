@@ -16,6 +16,7 @@ public partial class AssetSelectionDialog : Window
     public AssetSelectionDialog(IReadOnlyList<GitHubAsset> assets, string modName, string version)
     {
         InitializeComponent();
+        DialogBounds.Attach(this);
 
         _items = assets
             .Select(asset => new AssetSelectionItem(asset))

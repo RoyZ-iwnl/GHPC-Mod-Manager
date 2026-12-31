@@ -1526,6 +1526,196 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 线上服务操作失败，请重试。.
+        /// </summary>
+        public static string ConsentActionFailed {
+            get {
+                return ResourceManager.GetString("ConsentActionFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 不加入也能照常安装、更新和卸载 Mod。你可以随时在设置中加入或停用服务。停用后，本机的身份码和已提交的评分都会保留。.
+        /// </summary>
+        public static string ConsentChoice {
+            get {
+                return ResourceManager.GetString("ConsentChoice", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 复制身份码.
+        /// </summary>
+        public static string ConsentCopyId {
+            get {
+                return ResourceManager.GetString("ConsentCopyId", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 会发送哪些信息？.
+        /// </summary>
+        public static string ConsentDataTitle {
+            get {
+                return ResourceManager.GetString("ConsentDataTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 暂不加入.
+        /// </summary>
+        public static string ConsentDecline {
+            get {
+                return ResourceManager.GetString("ConsentDecline", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 身份码.
+        /// </summary>
+        public static string ConsentDeviceId {
+            get {
+                return ResourceManager.GetString("ConsentDeviceId", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 停用线上服务.
+        /// </summary>
+        public static string ConsentDisable {
+            get {
+                return ResourceManager.GetString("ConsentDisable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to EdgeOne 可加速支持的文件下载和 GitHub API 查询。服务会收到请求的文件和项目信息，下载额度按设备计算。
+        ///开启 EdgeOne 后，仍可使用普通 GitHub 代理或 GitHub Token，二者不能同时使用。管理器优先使用 EdgeOne，达到限额、请求失败或不支持加速时，自动按原有设置回退。Token 仅在直连 GitHub 时使用。.
+        /// </summary>
+        public static string ConsentEdgeDetails {
+            get {
+                return ResourceManager.GetString("ConsentEdgeDetails", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 使用腾讯云 EdgeOne 下载加速（可选）.
+        /// </summary>
+        public static string ConsentEdgeOption {
+            get {
+                return ResourceManager.GetString("ConsentEdgeOption", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 加速服务由用户赞助维持。.
+        /// </summary>
+        public static string ConsentFundingNote {
+            get {
+                return ResourceManager.GetString("ConsentFundingNote", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 请输入原来的 32 位十六进制身份码和恢复码。.
+        /// </summary>
+        public static string ConsentInvalidRecovery {
+            get {
+                return ResourceManager.GetString("ConsentInvalidRecovery", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 加入.
+        /// </summary>
+        public static string ConsentJoin {
+            get {
+                return ResourceManager.GetString("ConsentJoin", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 注册或恢复时，管理器只发送硬件 UUID 或 Windows 标识的哈希值，不发送原始标识。重装后若匹配已有设备，可自动恢复原身份并替换旧密钥。.
+        /// </summary>
+        public static string ConsentMachine {
+            get {
+                return ResourceManager.GetString("ConsentMachine", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 原身份码.
+        /// </summary>
+        public static string ConsentOriginalId {
+            get {
+                return ResourceManager.GetString("ConsentOriginalId", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 查询评分时会发送对应的 Mod 编号，打分时还会发送分数。服务用随机身份码和公钥确认请求来自这台电脑，并按 IP 地址限制请求次数。私钥和完整的已安装 Mod 列表不会上传。.
+        /// </summary>
+        public static string ConsentPrivacy {
+            get {
+                return ResourceManager.GetString("ConsentPrivacy", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 加入后，你可以查看其他玩家的评分，也能给已安装的 Mod 打分。每台电脑对同一个 Mod 只能打一次分，提交后不能修改或撤回。.
+        /// </summary>
+        public static string ConsentPurpose {
+            get {
+                return ResourceManager.GetString("ConsentPurpose", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 恢复身份.
+        /// </summary>
+        public static string ConsentRecover {
+            get {
+                return ResourceManager.GetString("ConsentRecover", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 一次性恢复码.
+        /// </summary>
+        public static string ConsentRecoveryCode {
+            get {
+                return ResourceManager.GetString("ConsentRecoveryCode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 请私下将下方信息发给管理员。若原设备 ID 未知，可从旧版启动日志中查找身份码。请在原电脑上填写管理员核实的原设备 ID 和一次性恢复码，恢复码默认 15 分钟有效。.
+        /// </summary>
+        public static string ConsentRecoveryHelp {
+            get {
+                return ResourceManager.GetString("ConsentRecoveryHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 赞助.
+        /// </summary>
+        public static string ConsentSponsor {
+            get {
+                return ResourceManager.GetString("ConsentSponsor", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 可选线上服务.
+        /// </summary>
+        public static string ConsentTitle {
+            get {
+                return ResourceManager.GetString("ConsentTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to • 或继续安装，稍后手动配置网络.
         /// </summary>
         public static string ContinueAndConfigureLater {
@@ -2515,6 +2705,33 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to EdgeOne 小时配额已用尽，{0} 秒后重试.
+        /// </summary>
+        public static string EdgeHourlyWait {
+            get {
+                return ResourceManager.GetString("EdgeHourlyWait", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to EdgeOne 文件校验失败，已切换至原下载渠道。.
+        /// </summary>
+        public static string EdgeIntegrityFailure {
+            get {
+                return ResourceManager.GetString("EdgeIntegrityFailure", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to EdgeOne 本月流量预算已用尽，已切换至原下载渠道。.
+        /// </summary>
+        public static string EdgeMonthlyLimit {
+            get {
+                return ResourceManager.GetString("EdgeMonthlyLimit", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to edgeone.gh-proxy.com (腾讯云 2).
         /// </summary>
         public static string EdgeOneGhProxyCom {
@@ -2523,6 +2740,15 @@ namespace GHPC_Mod_Manager.Resources {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to EdgeOne 下载额度已用完，正在按原有设置切换下载渠道。.
+        /// </summary>
+        public static string EdgeQuotaFallback {
+            get {
+                return ResourceManager.GetString("EdgeQuotaFallback", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Mod管理器无法在自己的文件夹中保存设置：
         ///{0}
@@ -3871,7 +4097,7 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 注意：配置token后将禁用代理加速，直连GitHub.
+        ///   Looks up a localized string similar to 配置 GitHub Token 后会禁用普通 GitHub 代理，不影响 EdgeOne 优先加速。Token 仅用于直连 GitHub API。.
         /// </summary>
         public static string GitHubApiTokenHint {
             get {
@@ -7173,6 +7399,15 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 设备认证失败，已暂停认证请求。.
+        /// </summary>
+        public static string OnlineAuthFailed {
+            get {
+                return ResourceManager.GetString("OnlineAuthFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to 启动游戏时进行在线检查.
         /// </summary>
         public static string OnlineCheckOnLaunch {
@@ -7181,6 +7416,135 @@ namespace GHPC_Mod_Manager.Resources {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to 请校准系统时间后重试。.
+        /// </summary>
+        public static string OnlineClock {
+            get {
+                return ResourceManager.GetString("OnlineClock", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 正在连接线上服务….
+        /// </summary>
+        public static string OnlineConnecting {
+            get {
+                return ResourceManager.GetString("OnlineConnecting", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 线上服务暂不可用，可稍后重试或继续使用原有功能。.
+        /// </summary>
+        public static string OnlineConnectionFailed {
+            get {
+                return ResourceManager.GetString("OnlineConnectionFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 一键复制管理员排查信息.
+        /// </summary>
+        public static string OnlineCopySupport {
+            get {
+                return ResourceManager.GetString("OnlineCopySupport", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 线上服务请求失败（{0}）。.
+        /// </summary>
+        public static string OnlineDiagnostic {
+            get {
+                return ResourceManager.GetString("OnlineDiagnostic", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 线上服务身份码：{0}.
+        /// </summary>
+        public static string OnlineIdentityLog {
+            get {
+                return ResourceManager.GetString("OnlineIdentityLog", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 未加入线上服务。.
+        /// </summary>
+        public static string OnlineInactive {
+            get {
+                return ResourceManager.GetString("OnlineInactive", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 无法获取有效设备标识，已跳过注册。.
+        /// </summary>
+        public static string OnlineNoMachine {
+            get {
+                return ResourceManager.GetString("OnlineNoMachine", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 已加入线上服务。.
+        /// </summary>
+        public static string OnlineReady {
+            get {
+                return ResourceManager.GetString("OnlineReady", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 恢复失败。请核对原设备 ID 和当前设备；恢复码已过期或已使用时，请重新申请。.
+        /// </summary>
+        public static string OnlineRecoveryRejected {
+            get {
+                return ResourceManager.GetString("OnlineRecoveryRejected", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 设备已注册或密钥不可用，请联系管理员恢复。.
+        /// </summary>
+        public static string OnlineRecoveryRequired {
+            get {
+                return ResourceManager.GetString("OnlineRecoveryRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 注册或重绑受限，请在 {0} 后重试。.
+        /// </summary>
+        public static string OnlineRetryTime {
+            get {
+                return ResourceManager.GetString("OnlineRetryTime", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to GHPC Mod Manager {0}
+        ///原设备 ID：{1}
+        ///错误码：{2}
+        ///时间（UTC）：{3:yyyy-MM-dd HH:mm:ss}.
+        /// </summary>
+        public static string OnlineSupportDetails {
+            get {
+                return ResourceManager.GetString("OnlineSupportDetails", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 未知，请管理员核对原记录.
+        /// </summary>
+        public static string OnlineUnknownDevice {
+            get {
+                return ResourceManager.GetString("OnlineUnknownDevice", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to 仅检查已安装模组.
         /// </summary>
@@ -7951,6 +8315,141 @@ namespace GHPC_Mod_Manager.Resources {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to 设备验证失败，请检查线上身份和系统时间。.
+        /// </summary>
+        public static string RatingAuth {
+            get {
+                return ResourceManager.GetString("RatingAuth", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 确认给 {0} 评 {1:0.#} 星（满分 5 星）？每台设备只能对此 Mod 评分一次，不可修改或撤回。.
+        /// </summary>
+        public static string RatingConfirm {
+            get {
+                return ResourceManager.GetString("RatingConfirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 此设备已被禁止评分。.
+        /// </summary>
+        public static string RatingDeviceDisabled {
+            get {
+                return ResourceManager.GetString("RatingDeviceDisabled", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 评分请求无效，请检查 Mod ID 和分值。.
+        /// </summary>
+        public static string RatingInvalid {
+            get {
+                return ResourceManager.GetString("RatingInvalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 评分次数达到上限，请在 {0:T} 后重试。.
+        /// </summary>
+        public static string RatingLimited {
+            get {
+                return ResourceManager.GetString("RatingLimited", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 正在加载评分….
+        /// </summary>
+        public static string RatingLoading {
+            get {
+                return ResourceManager.GetString("RatingLoading", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 等待评分目录同步.
+        /// </summary>
+        public static string RatingMissing {
+            get {
+                return ResourceManager.GetString("RatingMissing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 暂无评分.
+        /// </summary>
+        public static string RatingNone {
+            get {
+                return ResourceManager.GetString("RatingNone", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 你的评分（0–5 星）.
+        /// </summary>
+        public static string RatingScoreLabel {
+            get {
+                return ResourceManager.GetString("RatingScoreLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 无法访问本地评分记录。.
+        /// </summary>
+        public static string RatingStorageError {
+            get {
+                return ResourceManager.GetString("RatingStorageError", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 提交评分.
+        /// </summary>
+        public static string RatingSubmit {
+            get {
+                return ResourceManager.GetString("RatingSubmit", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0:0.#} 星（{1:N0} 人）.
+        /// </summary>
+        public static string RatingSummary {
+            get {
+                return ResourceManager.GetString("RatingSummary", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 评分暂不可用.
+        /// </summary>
+        public static string RatingUnavailable {
+            get {
+                return ResourceManager.GetString("RatingUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 未能确认提交结果，评分可能已记录。请稍后手动重试。.
+        /// </summary>
+        public static string RatingUnknown {
+            get {
+                return ResourceManager.GetString("RatingUnknown", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 此设备已评价该 Mod。.
+        /// </summary>
+        public static string RatingVoted {
+            get {
+                return ResourceManager.GetString("RatingVoted", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to 读取配置项: {0} = {1}{2}.
         /// </summary>
@@ -8982,7 +9481,7 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to GHPC模组管理器始化向导.
+        ///   Looks up a localized string similar to GHPC模组管理器初始化向导.
         /// </summary>
         public static string SetupWizardTitle {
             get {
@@ -9414,6 +9913,15 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 步骤 2: 可选线上服务.
+        /// </summary>
+        public static string Step2OnlineServices {
+            get {
+                return ResourceManager.GetString("Step2OnlineServices", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to 步骤 3: 游戏目录.
         /// </summary>
         public static string Step3GameDirectory {
@@ -9422,6 +9930,24 @@ namespace GHPC_Mod_Manager.Resources {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to 步骤 3: 网络检查.
+        /// </summary>
+        public static string Step3NetworkCheck {
+            get {
+                return ResourceManager.GetString("Step3NetworkCheck", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 步骤 4: 游戏目录.
+        /// </summary>
+        public static string Step4GameDirectory {
+            get {
+                return ResourceManager.GetString("Step4GameDirectory", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to 步骤 4: MelonLoader 环境检测.
         /// </summary>
@@ -9441,6 +9967,15 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 步骤 5: MelonLoader 环境检测.
+        /// </summary>
+        public static string Step5MelonLoaderCheck {
+            get {
+                return ResourceManager.GetString("Step5MelonLoaderCheck", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to 步骤 6: 首次运行引导.
         /// </summary>
         public static string Step6FirstRunGuide {
@@ -9450,11 +9985,38 @@ namespace GHPC_Mod_Manager.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 步骤 6: 安装 MelonLoader.
+        /// </summary>
+        public static string Step6InstallMelonLoader {
+            get {
+                return ResourceManager.GetString("Step6InstallMelonLoader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 步骤 7: 首次运行引导.
+        /// </summary>
+        public static string Step7FirstRunGuide {
+            get {
+                return ResourceManager.GetString("Step7FirstRunGuide", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to 步骤 7: 等待游戏退出.
         /// </summary>
         public static string Step7WaitGameExit {
             get {
                 return ResourceManager.GetString("Step7WaitGameExit", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 步骤 8: 等待游戏退出.
+        /// </summary>
+        public static string Step8WaitGameExit {
+            get {
+                return ResourceManager.GetString("Step8WaitGameExit", resourceCulture);
             }
         }
         

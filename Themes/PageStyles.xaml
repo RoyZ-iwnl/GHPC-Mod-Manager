@@ -1,5 +1,15 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:views="clr-namespace:GHPC_Mod_Manager.Views">
+
+    <Style x:Key="RatingStarsStyle" TargetType="views:RatingStars">
+        <Setter Property="Star" Value="{StaticResource IconRatingStar}"/>
+        <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource OnSurfaceVariantBrush}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+    </Style>
 
     <Style x:Key="PageSurfaceCardStyle" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
@@ -9,6 +19,44 @@
         <Setter Property="Padding" Value="18"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
     </Style>
+
+    <!-- 小型弹窗共用外框、标题栏和操作区。 -->
+    <Style x:Key="DialogFrameStyle" TargetType="Border" BasedOn="{StaticResource PageSurfaceCardStyle}">
+        <Setter Property="Margin" Value="12"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="Effect" Value="{DynamicResource CardShadowEffect}"/>
+    </Style>
+
+    <Style x:Key="DialogHeaderStyle" TargetType="Border">
+        <Setter Property="Padding" Value="20,16,20,12"/>
+        <Setter Property="Background" Value="{DynamicResource SurfaceContainerBrush}"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource DialogHeaderRadius}"/>
+    </Style>
+
+    <Style x:Key="DialogTitleStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource DefaultFontFamily}"/>
+        <Setter Property="FontSize" Value="{DynamicResource TitleSmall}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource OnSurfaceBrush}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+
+    <Style x:Key="DialogFooterStyle" TargetType="Border">
+        <Setter Property="Padding" Value="20,12,20,16"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlineVariantBrush}"/>
+        <Setter Property="BorderThickness" Value="0,1,0,0"/>
+    </Style>
+
+    <!-- 向导和首次弹窗的选择按钮固定在各自的底栏，不随介绍文字滚动。 -->
+    <DataTemplate x:Key="OnlineConsentActionsTemplate">
+        <WrapPanel HorizontalAlignment="Right" IsEnabled="{Binding CanChoose}">
+            <Button Content="{Binding DeclineLabel}" Command="{Binding DeclineCommand}"
+                    Style="{DynamicResource OutlinedButtonStyle}" MinWidth="88"/>
+            <Button Content="{Binding JoinLabel}" Command="{Binding JoinCommand}"
+                    Style="{DynamicResource FilledButtonStyle}" MinWidth="88" Margin="8,0,0,0"/>
+        </WrapPanel>
+    </DataTemplate>
 
     <Style x:Key="PageSectionCardStyle" TargetType="Border" BasedOn="{StaticResource PageSurfaceCardStyle}">
         <Setter Property="Background" Value="{DynamicResource SurfaceContainerBrush}"/>

@@ -14,7 +14,6 @@
         WindowStyle="None"
         Background="{DynamicResource BackgroundBrush}">
 
-    <!-- WindowChrome保留系统边框和阴影效果 -->
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="32"
                       ResizeBorderThickness="6"
@@ -32,73 +31,44 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="32"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
+        <controls:WindowTitleBar/>
 
-        <!-- 自定义标题栏 -->
-        <controls:WindowTitleBar Grid.Row="0"/>
-
-        <!-- 主内容 -->
-        <Grid Grid.Row="1" Margin="24">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
-
-            <!-- 标题区域 -->
-            <StackPanel Grid.Row="0" Margin="0,0,0,16">
+        <ScrollViewer Grid.Row="1" Margin="24,24,24,0" Style="{StaticResource DialogScrollViewerStyle}">
+            <StackPanel>
                 <TextBlock Text="{x:Static resources:Strings.ModInfoDumper}"
-                           FontSize="20"
-                           FontWeight="SemiBold"
+                           FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"
                            Foreground="{DynamicResource OnSurfaceBrush}"/>
                 <TextBlock Margin="0,4,0,0"
                            Text="{x:Static resources:Strings.ModInfoDumperDescription}"
                            Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                           FontSize="13"
-                           TextWrapping="Wrap"/>
+                           FontSize="13" TextWrapping="Wrap"/>
                 <TextBlock Margin="0,8,0,0"
                            Text="{x:Static resources:Strings.ModInfoDumperPrivacyNotice}"
                            Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                           FontSize="12"
-                           FontStyle="Italic"
-                           TextWrapping="Wrap"/>
-            </StackPanel>
+                           FontSize="12" FontStyle="Italic" TextWrapping="Wrap"/>
 
-            <!-- 按钮区域 -->
-            <StackPanel Grid.Row="1" VerticalAlignment="Center">
-                <Button Content="{x:Static resources:Strings.ModInfoCopyToClipboard}"
-                        Command="{Binding CopyModInfoCommand}"
+                <Button Command="{Binding CopyModInfoCommand}"
                         IsEnabled="{Binding IsOperating, Converter={StaticResource InvBool}}"
-                        Margin="0,0,0,16"
-                        Padding="24,14"
-                        HorizontalAlignment="Stretch"
-                        Style="{DynamicResource FilledButtonStyle}"/>
-
-                <Button Content="{x:Static resources:Strings.PackAllInfo}"
-                        Command="{Binding PackAllInfoCommand}"
+                        Margin="0,16,0,16" Padding="24,14"
+                        Style="{DynamicResource FilledButtonStyle}">
+                    <TextBlock Text="{x:Static resources:Strings.ModInfoCopyToClipboard}" TextWrapping="Wrap"/>
+                </Button>
+                <Button Command="{Binding PackAllInfoCommand}"
                         IsEnabled="{Binding IsOperating, Converter={StaticResource InvBool}}"
-                        Padding="24,14"
-                        HorizontalAlignment="Stretch"
-                        Style="{DynamicResource OutlinedButtonStyle}"/>
-
-                <!-- 状态文本 -->
-                <TextBlock Text="{Binding StatusMessage}"
-                           Margin="0,16,0,0"
-                           HorizontalAlignment="Center"
+                        Padding="24,14" Style="{DynamicResource OutlinedButtonStyle}">
+                    <TextBlock Text="{x:Static resources:Strings.PackAllInfo}" TextWrapping="Wrap"/>
+                </Button>
+                <TextBlock Text="{Binding StatusMessage}" Margin="0,16,0,0"
+                           HorizontalAlignment="Center" TextWrapping="Wrap"
                            Foreground="{DynamicResource OnSurfaceVariantBrush}"
                            Visibility="{Binding IsOperating, Converter={StaticResource BoolToVis}}"/>
             </StackPanel>
+        </ScrollViewer>
 
-            <!-- 底部按钮 -->
-            <StackPanel Grid.Row="2"
-                        Orientation="Horizontal"
-                        HorizontalAlignment="Right"
-                        Margin="0,20,0,0">
-                <Button Content="{x:Static resources:Strings.Close}"
-                        IsCancel="True"
-                        Padding="20,10"
-                        Style="{DynamicResource TextButtonStyle}"/>
-            </StackPanel>
-        </Grid>
+        <Button Grid.Row="2" Content="{x:Static resources:Strings.Close}"
+                HorizontalAlignment="Right" Margin="24,20,24,24" IsCancel="True"
+                Padding="20,10" Style="{DynamicResource TextButtonStyle}"/>
     </Grid>
 </Window>

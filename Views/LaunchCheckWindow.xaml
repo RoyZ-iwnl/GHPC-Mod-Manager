@@ -43,8 +43,8 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <!-- 标题 -->
-            <TextBlock Grid.Row="0"
+            <!-- 小屏上只保留窗口标题栏，给检查详情留出空间。 -->
+            <TextBlock x:Name="PageHeading" Grid.Row="0"
                        Text="{x:Static resources:Strings.LaunchCheckTitle}"
                        Style="{StaticResource PageTitleTextStyle}"
                        Margin="0,0,0,16"/>
@@ -152,50 +152,38 @@
                         Padding="16">
                     <Grid>
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <!-- 当前步骤标题 -->
-                        <TextBlock Grid.Row="0"
-                                   Text="{Binding CurrentStepTitle}"
-                                   Style="{StaticResource PageSectionTitleTextStyle}"
-                                   Margin="0,0,0,8"/>
-
-                        <!-- 状态指示 -->
-                        <TextBlock Grid.Row="1"
-                                   Text="{Binding CurrentStepStatusText}"
-                                   FontSize="14"
-                                   FontWeight="SemiBold"
-                                   Margin="0,0,0,10">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Foreground" Value="{DynamicResource OnSurfaceBrush}"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding CurrentStep.Status}" Value="Passed">
-                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding CurrentStep.Status}" Value="Warning">
-                                            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding CurrentStep.Status}" Value="Failed">
-                                            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding CurrentStep.Status}" Value="InProgress">
-                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
-
-                        <!-- 主滚动区：详情列表 + 影响提示 + 问题总览全部在一个 ScrollViewer 里 -->
-                        <ScrollViewer Grid.Row="2"
-                                      VerticalScrollBarVisibility="Auto"
-                                      HorizontalScrollBarVisibility="Disabled">
+                        <ScrollViewer x:Name="StepScroll" Grid.Row="0" Style="{StaticResource DialogScrollViewerStyle}">
                             <StackPanel>
+                                <TextBlock Text="{Binding CurrentStepTitle}" TextWrapping="Wrap"
+                                           Style="{StaticResource PageSectionTitleTextStyle}"
+                                           Margin="0,0,0,8"/>
+                                <TextBlock Text="{Binding CurrentStepStatusText}"
+                                           FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{DynamicResource OnSurfaceBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding CurrentStep.Status}" Value="Passed">
+                                                    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding CurrentStep.Status}" Value="Warning">
+                                                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding CurrentStep.Status}" Value="Failed">
+                                                    <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding CurrentStep.Status}" Value="InProgress">
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
                                 <!-- 详情列表 -->
                                 <ItemsControl ItemsSource="{Binding CurrentStepDetails}">
                                     <ItemsControl.ItemTemplate>
@@ -216,7 +204,7 @@
                                         Background="{DynamicResource SurfaceAltBrush}"
                                         Visibility="{Binding CurrentStepHint, Converter={StaticResource StringToVisibilityConverter}}">
                                     <StackPanel Orientation="Vertical">
-                                        <StackPanel Orientation="Horizontal">
+                                        <DockPanel>
                                             <Rectangle Width="4" RadiusX="2" RadiusY="2" VerticalAlignment="Stretch" Margin="0,0,10,0">
                                                 <Rectangle.Style>
                                                     <Style TargetType="Rectangle">
@@ -265,7 +253,7 @@
                                                     </Style>
                                                 </TextBlock.Style>
                                             </TextBlock>
-                                        </StackPanel>
+                                        </DockPanel>
 
                                         <!-- 一键禁用按钮（仅兼容性步骤且有可禁用 Mod 时显示） -->
                                         <Button Command="{Binding DisableIncompatibleModsCommand}"
@@ -306,7 +294,7 @@
                         </ScrollViewer>
 
                         <!-- 进度条（检查中显示，固定在底部） -->
-                        <ProgressBar Grid.Row="3"
+                        <ProgressBar Grid.Row="1"
                                      IsIndeterminate="True"
                                      Height="4"
                                      Margin="0,12,0,0"
@@ -316,10 +304,7 @@
             </Grid>
 
             <!-- 底部按钮区 -->
-            <StackPanel Grid.Row="2"
-                        Orientation="Horizontal"
-                        HorizontalAlignment="Right"
-                        Margin="0,16,0,0">
+            <WrapPanel Grid.Row="2" HorizontalAlignment="Right" Margin="0,16,0,0">
                 <!-- 取消按钮 -->
                 <Button Content="{x:Static resources:Strings.Cancel}"
                         Command="{Binding CancelCommand}"
@@ -334,7 +319,7 @@
                         Visibility="{Binding ShowContinueButton, Converter={StaticResource BooleanToVisibilityConverter}}"
                         Style="{StaticResource FilledButtonStyle}"
                         MinWidth="120"/>
-            </StackPanel>
+            </WrapPanel>
         </Grid>
 
         <!-- 状态栏：在线/离线状态 -->

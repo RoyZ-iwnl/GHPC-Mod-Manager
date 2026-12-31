@@ -6,7 +6,7 @@ namespace GHPC_Mod_Manager.Services.Infrastructure;
 
 public class PreviousInstallationService : IPreviousInstallationService
 {
-    private const string RegistrySubKey = @"Software\GHPCModManager";
+    internal const string RegistrySubKey = @"Software\GHPCModManager";
     private const string RegistryValueName = "LastAppPath";
 
     public void SaveCurrentAppPath()

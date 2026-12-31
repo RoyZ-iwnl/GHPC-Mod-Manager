@@ -11,6 +11,8 @@ public interface ISettingsService
     AppSettings Settings { get; }
     Task LoadSettingsAsync();
     Task SaveSettingsAsync();
+    /// <summary>保存加入选择时将失败通知界面，避免用户误认为已停用。</summary>
+    Task SaveConsentAsync() => SaveSettingsAsync();
     void ApplyLanguageSetting();
     string AppDataPath { get; }
     string TempPath { get; }
@@ -88,8 +90,14 @@ public class SettingsService : ISettingsService
         }
     }
 
-    public async Task SaveSettingsAsync()
+    private readonly SemaphoreSlim _saveLock = new(1, 1);
+
+    public Task SaveSettingsAsync() => SaveAsync(false);
+    public Task SaveConsentAsync() => SaveAsync(true);
+
+    private async Task SaveAsync(bool reportFailure)
     {
+        await _saveLock.WaitAsync();
         try
         {
             var settingsPath = Path.Combine(AppDataPath, "settings.json");
@@ -100,6 +108,8 @@ public class SettingsService : ISettingsService
                 Language = _settings.Language,
                 GameRootPath = _settings.GameRootPath,
                 IsFirstRun = _settings.IsFirstRun,
+                OnlineConsent = _settings.OnlineConsent,
+                EdgeOptIn = _settings.EdgeOptIn,
                 Theme = _settings.Theme,
                 UseCustomProxy = _settings.UseCustomProxy,
                 ProxyProtocol = _settings.ProxyProtocol,
@@ -131,14 +141,17 @@ public class SettingsService : ISettingsService
             };
 
             var json = JsonConvert.SerializeObject(settingsToSave, Formatting.Indented);
-            await File.WriteAllTextAsync(settingsPath, json);
+            await File.WriteAllTextAsync(settingsPath + ".tmp", json);
+            File.Move(settingsPath + ".tmp", settingsPath, overwrite: true);
             ApplyLanguageSetting();
             _loggingService.LogInfo(Strings.SettingsSaved);
         }
         catch (Exception ex)
         {
             _loggingService.LogError(ex, Strings.SettingsSaveError);
+            if (reportFailure) throw;
         }
+        finally { _saveLock.Release(); }
     }
 
     public void ApplyLanguageSetting()

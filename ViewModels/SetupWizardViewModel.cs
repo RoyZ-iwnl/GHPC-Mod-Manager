@@ -24,6 +24,8 @@ public partial class SetupWizardViewModel : ObservableObject
     private readonly IMainConfigService _mainConfigService;
     private readonly IUpdateService _updateService;
     private readonly IPreviousInstallationService _previousInstallationService;
+    public OnlineConsentViewModel OnlineConsent { get; }
+    public bool IsConsentStep => CurrentStep == 2;
     private bool _isInitializing = true;
     private bool _hasShownBepInExWarning;
     private bool _hasShownSteamWarning;
@@ -34,14 +36,19 @@ public partial class SetupWizardViewModel : ObservableObject
 
     partial void OnCurrentStepChanged(int value)
     {
-        // 进入代理设置步骤(步骤2)时，执行完整的网络检测流程
-        if (value == 2)
+        OnPropertyChanged(nameof(IsConsentStep));
+        if (IsConsentStep) OnlineConsent.RefreshLanguage();
+
+        // 进入网络设置时重新检测
+        if (value == 3)
         {
+            _loggingService.LogInfo(Strings.EnteringNetworkCheck);
+            IsNetworkAvailable = false;
             _ = PerformNetworkDetectionAsync();
         }
 
-        // 当步骤切换到游戏目录选择(步骤3)时，自动触发搜索
-        if (value == 3 && !_autoSearchAttempted)
+        // 当步骤切换到游戏目录选择(步骤4)时，自动触发搜索
+        if (value == 4 && !_autoSearchAttempted)
         {
             _autoSearchAttempted = true;
             _ = Task.Run(async () => await AutoSearchGHPCAsync());
@@ -142,7 +149,7 @@ public partial class SetupWizardViewModel : ObservableObject
 
     public IReadOnlyList<string> ProxyProtocols { get; } = new[] { "HTTP", "SOCKS5" };
 
-    public bool ShowMelonLoaderReleaseLoadWarning => CurrentStep == 5 && MelonLoaderReleasesLoadFailed && !IsLoadingMelonLoaderReleases;
+    public bool ShowMelonLoaderReleaseLoadWarning => CurrentStep == 6 && MelonLoaderReleasesLoadFailed && !IsLoadingMelonLoaderReleases;
 
     public string MelonLoaderReleaseLoadWarningMessage =>
         SelectedLanguage == "zh-CN"
@@ -151,6 +158,7 @@ public partial class SetupWizardViewModel : ObservableObject
 
     partial void OnSelectedLanguageChanged(string value)
     {
+        OnlineConsent.PreviewEnglish = value != "zh-CN";
         OnPropertyChanged(nameof(MelonLoaderReleaseLoadWarningMessage));
     }
 
@@ -321,7 +329,8 @@ public partial class SetupWizardViewModel : ObservableObject
         ISteamGameFinderService steamGameFinder,
         IMainConfigService mainConfigService,
         IUpdateService updateService,
-        IPreviousInstallationService previousInstallationService)
+        IPreviousInstallationService previousInstallationService,
+        OnlineConsentViewModel onlineConsent)
     {
         _settingsService = settingsService;
         _navigationService = navigationService;
@@ -333,6 +342,16 @@ public partial class SetupWizardViewModel : ObservableObject
         _mainConfigService = mainConfigService;
         _updateService = updateService;
         _previousInstallationService = previousInstallationService;
+        OnlineConsent = onlineConsent;
+        OnlineConsent.IsWizard = true;
+        OnlineConsent.ChoiceSaved += (_, _) =>
+        {
+            if (IsConsentStep) CurrentStep = 3;
+        };
+        OnlineConsent.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(OnlineConsent.Saving)) UpdateNavigationButtons();
+        };
 
         _processService.GameRunningStateChanged += OnGameRunningStateChanged;
         
@@ -350,7 +369,7 @@ public partial class SetupWizardViewModel : ObservableObject
         ProxyProtocol = _settingsService.Settings.ProxyProtocol;
         ProxyAddress = _settingsService.Settings.ProxyAddress;
 
-        // 代理列表在进入步骤2时通过 RefreshProxyServersAsync 拉取，这里先用兜底列表
+        // 代理列表在进入步骤3时通过 RefreshProxyServersAsync 拉取，这里先用兜底列表
         var fallback = ProxyServerItem.BuildFallback();
         AvailableProxyServers = fallback;
         var savedServerId = _settingsService.Settings.GitHubProxyServerId;
@@ -531,31 +550,48 @@ public partial class SetupWizardViewModel : ObservableObject
                         // Ignore → 继续正常进入步骤1
                     }
                 }
-                // 语言已经通过Apply按钮设置，这里只需要决定下一步
+                // 未点“应用”就继续时，也按所选语言加载配置和线上选项。
+                if (_settingsService.Settings.Language != SelectedLanguage)
+                {
+                    try
+                    {
+                        _settingsService.Settings.Language = SelectedLanguage;
+                        await _settingsService.SaveSettingsAsync();
+                        _settingsService.ApplyLanguageSetting();
+                    }
+                    catch (Exception ex)
+                    {
+                        _loggingService.LogError(ex, Strings.ApplyLanguageError);
+                        StatusMessage = Strings.FailedToApplyLanguageSetting;
+                        return;
+                    }
+                }
                 CurrentStep = 1; // Go to Welcome Page
                 break;
 
             case 1: // Welcome Page
-                _loggingService.LogInfo(Strings.EnteringNetworkCheck);
-                CurrentStep = 2; // Network Check
+                CurrentStep = 2;
                 break;
 
-            case 2: // Network Check
-                CurrentStep = 3;
+            case 2: // 仅由线上服务选择按钮继续
                 break;
 
-            case 3: // Game Directory
+            case 3: // Network Check
+                CurrentStep = 4;
+                break;
+
+            case 4: // Game Directory
                 // 验证游戏目录并继续下一步
                 if (await ValidateGameDirectoryWithSteamCheckAsync())
                 {
-                    CurrentStep = 4;
+                    CurrentStep = 5;
                     // Start preloading MelonLoader releases in background
                     _ = Task.Run(async () => await LoadMelonLoaderReleasesAsync());
                     await CheckMelonLoaderAsync();
                 }
                 break;
 
-            case 4: // MelonLoader Check
+            case 5: // MelonLoader Check
                 if (IsMelonLoaderInstalled)
                 {
                     if (AreMelonLoaderDirsCreated)
@@ -567,26 +603,26 @@ public partial class SetupWizardViewModel : ObservableObject
                     {
                         // MelonLoader已安装但必要目录未创建，需要运行游戏
                         StatusMessage = Strings.NeedRunGameToGenerateDirs;
-                        CurrentStep = 6; // Wait for first run
+                        CurrentStep = 7; // Wait for first run
                     }
                 }
                 else
                 {
                     // MelonLoader未安装，进入安装步骤
-                    CurrentStep = 5; // Install MelonLoader
+                    CurrentStep = 6; // Install MelonLoader
                     await LoadMelonLoaderReleasesAsync();
                 }
                 break;
 
-            case 5: // Install MelonLoader
+            case 6: // Install MelonLoader
                 await InstallMelonLoaderAsync();
                 break;
 
-            case 6: // First Run
+            case 7: // First Run
                 await LaunchGameAsync();
                 break;
 
-            case 7: // Waiting for game exit
+            case 8: // Waiting for game exit
                 break;
         }
 
@@ -711,16 +747,18 @@ public partial class SetupWizardViewModel : ObservableObject
 
     private async Task PerformNetworkDetectionAsync()
     {
-        if (!await ValidateAndSaveCustomProxySettingsAsync())
-            return;
-
+        if (IsCheckingNetwork) return;
         IsCheckingNetwork = true;
+        IsNetworkAvailable = false;
+        UpdateNavigationButtons();
         ShowNetworkFailed = false;
         ClearNetworkLog();
         AddToNetworkLog(Strings.StartingNetworkDetection);
 
         try
         {
+            if (!await ValidateAndSaveCustomProxySettingsAsync()) return;
+
             // Phase 1: 测试主配置连通性
             AddToNetworkLog(Strings.FetchingMainConfig);
             var mainConfigResult = await _mainConfigService.TestMainConfigConnectivityAsync();
@@ -1060,7 +1098,7 @@ public partial class SetupWizardViewModel : ObservableObject
             if (success)
             {
                 StatusMessage = Strings.MelonLoaderInstallSuccessNeedGameRun;
-                CurrentStep = 6;
+                CurrentStep = 7;
             }
             else
             {
@@ -1088,7 +1126,7 @@ public partial class SetupWizardViewModel : ObservableObject
             if (success)
             {
                 StatusMessage = Strings.GameStartedRunToMainMenu;
-                CurrentStep = 7;
+                CurrentStep = 8;
             }
             else
             {
@@ -1106,7 +1144,7 @@ public partial class SetupWizardViewModel : ObservableObject
     {
         IsGameRunning = isRunning;
         
-        if (CurrentStep == 7 && !isRunning)
+        if (CurrentStep == 8 && !isRunning)
         {
             Application.Current.Dispatcher.BeginInvoke(async () =>
             {
@@ -1146,18 +1184,19 @@ public partial class SetupWizardViewModel : ObservableObject
 
     private void UpdateNavigationButtons()
     {
-        IsBackEnabled = CurrentStep > 0;
+        IsBackEnabled = CurrentStep > 0 && !OnlineConsent.Saving && !(CurrentStep == 3 && IsCheckingNetwork);
         IsNextEnabled = CurrentStep switch
         {
             0 => true,
             1 => true,
-            // 步骤2: 必须完成网络检测且GitHub连通性测试通过
-            2 => !IsCheckingNetwork && IsNetworkAvailable && (!UseGitHubProxy || SelectedProxyServer != null),
-            3 => !string.IsNullOrEmpty(GameRootPath),
-            4 => true,
-            5 => SelectedMelonLoaderVersion != null && !IsInstalling,
-            6 => !IsGameRunning,
-            7 => false,
+            2 => false,
+            // 步骤3: 必须完成网络检测且GitHub连通性测试通过
+            3 => !IsCheckingNetwork && IsNetworkAvailable && (!UseGitHubProxy || SelectedProxyServer != null),
+            4 => !string.IsNullOrEmpty(GameRootPath),
+            5 => true,
+            6 => SelectedMelonLoaderVersion != null && !IsInstalling,
+            7 => !IsGameRunning,
+            8 => false,
             _ => true
         };
     }

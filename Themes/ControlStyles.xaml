@@ -890,6 +890,11 @@
         </Setter>
     </Style>
 
+    <Style x:Key="DialogScrollViewerStyle" TargetType="ScrollViewer" BasedOn="{StaticResource AppScrollViewerStyle}">
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+    </Style>
+
     <Style TargetType="ScrollBar">
         <Setter Property="OverridesDefaultStyle" Value="True"/>
         <Setter Property="Width" Value="14"/>

@@ -57,6 +57,7 @@ public partial class SettingsViewModel : ObservableObject
             UseDnsOverHttps = false;
         }
 
+        OnlineConsent.PreviewEnglish = !IsChineseLanguage;
         OnPropertyChanged(nameof(IsChineseLanguage));
         // Notify that proxy visibility has changed
         OnPropertyChanged(nameof(IsGitHubProxyVisible));
@@ -463,6 +464,8 @@ public partial class SettingsViewModel : ObservableObject
     // 开发模式：仅通过 -dev 启动参数解锁
     public bool IsDevMode => CommandLineArgs.DevModeEnabled;
 
+    public OnlineConsentViewModel OnlineConsent { get; }
+
     public SettingsViewModel(
         ISettingsService settingsService,
         INavigationService navigationService,
@@ -477,7 +480,8 @@ public partial class SettingsViewModel : ObservableObject
         IModManagerService modManagerService,
         Lazy<MainViewModel> mainViewModel,
         IServiceProvider serviceProvider,
-        IProcessService processService)
+        IProcessService processService,
+        OnlineConsentViewModel onlineConsent)
     {
         _settingsService = settingsService;
         _navigationService = navigationService;
@@ -493,6 +497,9 @@ public partial class SettingsViewModel : ObservableObject
         _mainViewModel = mainViewModel;
         _serviceProvider = serviceProvider;
         _processService = processService;
+        OnlineConsent = onlineConsent;
+        OnlineConsent.IsSettings = true;
+        OnlineConsent.FundingCommand = OpenSupportAuthorCommand;
 
         IsGameRunning = _processService.IsGameRunning;
         _processService.GameRunningStateChanged += (s, e) =>
@@ -624,6 +631,8 @@ public partial class SettingsViewModel : ObservableObject
             settings.IncludeModPrereleases = IncludeModPrereleases;
 
             await _settingsService.SaveSettingsAsync();
+            // 保存设置后资源语言才会切换。
+            OnlineConsent.RefreshLanguage();
             _loggingService.LogInfo("DoH setting saved: enabled={0}, language={1}", settings.UseDnsOverHttps, settings.Language);
 
             // 换到普通权限写不进去的游戏目录时，询问以管理员身份重启

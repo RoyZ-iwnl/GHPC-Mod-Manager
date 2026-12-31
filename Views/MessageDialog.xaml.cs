@@ -25,6 +25,7 @@ namespace GHPC_Mod_Manager.Views
         public MessageDialog()
         {
             InitializeComponent();
+            DialogBounds.Attach(this);
         }
 
         /// <summary>
@@ -37,7 +38,7 @@ namespace GHPC_Mod_Manager.Views
         public void Setup(string message, string title, MessageDialogButton button, MessageDialogImage icon)
         {
             // 设置标题和消息
-            TitleText.Text = title;
+            Title = title;
             MessageText.Text = message;
 
             // 设置按钮

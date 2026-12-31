@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
@@ -23,7 +22,7 @@ public partial class FundingWindow : Window
         Loaded += OnLoaded;
         Closed += OnClosed;
         DataContextChanged += OnDataContextChanged;
-        SourceInitialized += OnSourceInitialized;
+        DialogBounds.Attach(this);
     }
 
     private void OnClosed(object? sender, EventArgs e)
@@ -33,52 +32,6 @@ public partial class FundingWindow : Window
         _resizeTimer?.Stop();
         if (DataContext is FundingWindowViewModel vm)
             vm.PropertyChanged -= OnViewModelPropertyChanged;
-    }
-
-    private void OnSourceInitialized(object? sender, EventArgs e)
-    {
-        // 挂钩 WM_GETMINMAXINFO，最大化时不遮挡任务栏
-        var handle = new WindowInteropHelper(this).Handle;
-        var handleSource = HwndSource.FromHwnd(handle);
-        handleSource?.AddHook(WndProc);
-    }
-
-    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
-    {
-        const int WM_GETMINMAXINFO = 0x0024;
-
-        if (msg == WM_GETMINMAXINFO)
-        {
-            var workArea = SystemParameters.WorkArea;
-            var mmi = (MINMAXINFO)System.Runtime.InteropServices.Marshal.PtrToStructure(lParam, typeof(MINMAXINFO))!;
-
-            mmi.ptMaxPosition.x = (int)workArea.Left;
-            mmi.ptMaxPosition.y = (int)workArea.Top;
-            mmi.ptMaxSize.x = (int)workArea.Width;
-            mmi.ptMaxSize.y = (int)workArea.Height;
-
-            System.Runtime.InteropServices.Marshal.StructureToPtr(mmi, lParam, true);
-            handled = true;
-        }
-
-        return IntPtr.Zero;
-    }
-
-    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
-    private struct MINMAXINFO
-    {
-        public POINT ptReserved;
-        public POINT ptMaxSize;
-        public POINT ptMaxPosition;
-        public POINT ptMinTrackSize;
-        public POINT ptMaxTrackSize;
-    }
-
-    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
-    private struct POINT
-    {
-        public int x;
-        public int y;
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -105,7 +58,7 @@ public partial class FundingWindow : Window
     protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
     {
         base.OnRenderSizeChanged(sizeInfo);
-        if (!sizeInfo.HeightChanged) return;
+        if (!sizeInfo.HeightChanged && !sizeInfo.WidthChanged) return;
 
         // 防抖：拖动resize逐像素触发，等停止后再重算，避免字幕闪回顶部
         _resizeTimer ??= new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(200) };
@@ -135,12 +88,8 @@ public partial class FundingWindow : Window
         if (!vm.HasContent || vm.Sponsors == null || vm.Sponsors.Count == 0) return;
 
         var viewport = ScrollClipBorder.ActualHeight;
-        if (viewport <= 0)
-        {
-            // 视口尚未布局，延后重试
-            Dispatcher.BeginInvoke(new Action(TryStartScroll), DispatcherPriority.Background);
-            return;
-        }
+        // 窗口过小时等尺寸变化再重算，避免反复调度空视口。
+        if (viewport <= 0 || ScrollHost.ActualWidth <= 0) return;
 
         _sponsors = vm.Sponsors;
 

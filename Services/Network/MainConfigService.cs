@@ -110,20 +110,23 @@ public class MainConfigService : IMainConfigService
         {
             _loggingService.LogInfo("主配置后台拉取进行中，等待其完成而非重复请求");
             var bgResult = await _backgroundFetchTask;
-            if (bgResult != null) return; // 后台拉取已更新 Config，直接复用
+            if (bgResult != null && _loadedChineseSource == UseChineseSource) return; // 后台拉取已更新 Config，直接复用
         }
 
         // 若刚刚（3秒内）已经从远程拉取成功，直接复用，不再发请求
-        if (_lastRemoteFetchAt > DateTime.Now.AddSeconds(-3) && Config != null)
+        if (_loadedChineseSource == UseChineseSource && _lastRemoteFetchAt > DateTime.Now.AddSeconds(-3) && Config != null)
         {
             _loggingService.LogInfo("主配置已在 3 秒内从远程加载，跳过重复拉取");
             return;
         }
 
         // 正常模式：直接等待远程拉取，不走后台线程
+        var chinese = UseChineseSource;
         var fresh = await FetchRemoteAsync();
+        if (chinese != UseChineseSource) return;
         if (fresh != null)
         {
+            _loadedChineseSource = chinese;
             Config = fresh;
             IsLoaded = true;
             _lastRemoteFetchAt = DateTime.Now;
@@ -139,6 +142,7 @@ public class MainConfigService : IMainConfigService
 
     public async Task<MainConfigTestResult> TestMainConfigConnectivityAsync()
     {
+        var chinese = UseChineseSource;
         var result = new MainConfigTestResult();
         var urls = GetMainConfigUrlCandidates();
 
@@ -151,7 +155,8 @@ public class MainConfigService : IMainConfigService
                 result.Config = config;
                 result.SuccessfulUrl = url;
 
-                // 保存到服务状态和缓存
+                if (chinese != UseChineseSource) return result;
+                _loadedChineseSource = chinese;
                 Config = config;
                 IsLoaded = true;
                 await SaveCacheAsync(config);
@@ -206,9 +211,12 @@ public class MainConfigService : IMainConfigService
         // 后台拉取最新配置（不阻塞启动）
         _backgroundFetchTask = Task.Run(async () =>
         {
+            var chinese = UseChineseSource;
             var fresh = await FetchRemoteAsync();
+            if (chinese != UseChineseSource) return null;
             if (fresh != null)
             {
+                _loadedChineseSource = chinese;
                 Config = fresh;
                 IsLoaded = true;
                 _lastRemoteFetchAt = DateTime.Now;
@@ -417,10 +425,14 @@ public class MainConfigService : IMainConfigService
         };
     }
 
+    private bool UseChineseSource => string.Equals(_settingsService.Settings.Language, "zh-CN", StringComparison.OrdinalIgnoreCase);
+    private bool? _loadedChineseSource;
+
     public IReadOnlyList<string> GetMainConfigUrlCandidates()
     {
         var rawLastResort = BuildRawLastResortCandidates(BuiltinDefaults.MainConfigRaw);
         return BuildUniqueUrlList(
+            UseChineseSource && CommandLineArgs.DevConfigUrlOverride == null ? "https://cfg.ghpcmod.cn/config/main.json" : null,
             CommandLineArgs.DevConfigUrlOverride ?? BuiltinDefaults.MainConfigPrimary,
             BuiltinDefaults.MainConfigFallback,
             CandidateAt(rawLastResort, 0),

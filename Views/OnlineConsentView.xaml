@@ -1,0 +1,81 @@
+<UserControl x:Class="GHPC_Mod_Manager.Views.OnlineConsentView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:GHPC_Mod_Manager.Converters"
+             xmlns:r="clr-namespace:GHPC_Mod_Manager.Resources">
+    <UserControl.Resources>
+        <c:BooleanToVisibilityConverter x:Key="VisibleWhen"/>
+        <c:InverseBooleanToVisibilityConverter x:Key="HiddenWhen"/>
+        <c:InverseBooleanConverter x:Key="Not"/>
+        <Style x:Key="ConsentParagraph" TargetType="TextBlock" BasedOn="{StaticResource FieldValueTextStyle}">
+            <Setter Property="Margin" Value="0,8,0,0"/>
+            <Setter Property="LineHeight" Value="22"/>
+        </Style>
+    </UserControl.Resources>
+    <StackPanel IsEnabled="{Binding CanChoose}">
+        <TextBlock Text="{Binding Title}" Style="{StaticResource PageSectionTitleTextStyle}" Margin="0,0,0,12"
+                   Visibility="{Binding IsEmbedded, Converter={StaticResource VisibleWhen}}"/>
+        <TextBlock Style="{StaticResource ConsentParagraph}" Text="{Binding Purpose}" Margin="0" FontWeight="Medium"/>
+        <TextBlock Style="{StaticResource ConsentParagraph}" Text="{Binding Choice}"/>
+        <TextBlock Style="{StaticResource ConsentParagraph}" Text="{Binding DataTitle}" Margin="0,16,0,0" FontWeight="SemiBold"/>
+        <TextBlock Style="{StaticResource ConsentParagraph}" Text="{Binding Machine}"/>
+        <TextBlock Style="{StaticResource ConsentParagraph}" Text="{Binding Privacy}"/>
+        <Border x:Name="EdgeOptions" Style="{StaticResource PageToolbarCardStyle}" Margin="0,16,0,0"
+                Visibility="{Binding ShowEdgeOptions, Converter={StaticResource VisibleWhen}, FallbackValue=Collapsed}">
+            <StackPanel>
+                <CheckBox IsChecked="{Binding EdgeSelected, Mode=OneWay}" Command="{Binding ToggleEdgeCommand}">
+                    <TextBlock Text="{Binding EdgeOption}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                </CheckBox>
+                <TextBlock Style="{StaticResource ConsentParagraph}" Text="{Binding EdgeDetails}"/>
+                <TextBlock Style="{StaticResource ConsentParagraph}" Visibility="{Binding IsSettings, Converter={StaticResource VisibleWhen}}">
+                    <Run Text="{Binding FundingNote, Mode=OneWay}"/><Hyperlink Command="{Binding FundingCommand}"
+                        Foreground="{DynamicResource AccentBrush}"><Run Text="{Binding SponsorLabel, Mode=OneWay}"/></Hyperlink>
+                </TextBlock>
+            </StackPanel>
+        </Border>
+        <StackPanel Visibility="{Binding IsSettings, Converter={StaticResource VisibleWhen}}">
+            <TextBlock Style="{StaticResource ConsentParagraph}" Text="{Binding Service.StatusText}" FontWeight="SemiBold" Margin="0,12"/>
+            <Button Content="{Binding JoinLabel}" Command="{Binding JoinCommand}" HorizontalAlignment="Left"
+                    Visibility="{Binding Joined, Converter={StaticResource HiddenWhen}}"
+                    Style="{DynamicResource FilledButtonStyle}"/>
+            <StackPanel Visibility="{Binding Joined, Converter={StaticResource VisibleWhen}}">
+                <WrapPanel>
+                    <Button Content="{x:Static r:Strings.ConsentDisable}" Command="{Binding DeclineCommand}"
+                            Style="{DynamicResource OutlinedButtonStyle}" Margin="0,0,12,0"/>
+                    <Button Content="{x:Static r:Strings.Retry}" Command="{Binding RetryCommand}"
+                            Visibility="{Binding CanRetry, Converter={StaticResource VisibleWhen}}"
+                            Style="{DynamicResource OutlinedButtonStyle}"/>
+                </WrapPanel>
+                <WrapPanel Visibility="{Binding HasDeviceId, Converter={StaticResource VisibleWhen}}" Margin="0,12,0,0">
+                    <TextBlock Text="{x:Static r:Strings.ConsentDeviceId}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Service.DeviceId}" Margin="12,0" VerticalAlignment="Center"/>
+                    <Button Content="{x:Static r:Strings.ConsentCopyId}" Command="{Binding CopyDeviceIdCommand}"
+                            Style="{DynamicResource OutlinedButtonStyle}"/>
+                </WrapPanel>
+                <StackPanel Visibility="{Binding Service.NeedsRecovery, Converter={StaticResource VisibleWhen}}"
+                            IsEnabled="{Binding Service.IsBusy, Converter={StaticResource Not}}">
+                    <TextBlock Style="{StaticResource ConsentParagraph}" Text="{Binding RecoveryHelp}"/>
+                    <TextBlock Text="{Binding Service.SupportInfo}" Style="{StaticResource ConsentParagraph}"/>
+                    <Button Content="{x:Static r:Strings.OnlineCopySupport}" Command="{Binding CopySupportInfoCommand}"
+                            HorizontalAlignment="Left" Margin="0,8,0,0" Style="{DynamicResource OutlinedButtonStyle}"/>
+                    <WrapPanel Margin="0,10,0,0">
+                        <StackPanel Margin="0,0,12,0">
+                            <TextBlock Text="{x:Static r:Strings.ConsentOriginalId}"/>
+                            <TextBox Width="330" Text="{Binding OriginalDeviceId, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{DynamicResource OutlinedTextBoxStyle}"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,12,0">
+                            <TextBlock Text="{x:Static r:Strings.ConsentRecoveryCode}"/>
+                            <PasswordBox x:Name="RecoveryCode" Width="220" MinHeight="36" VerticalContentAlignment="Center"
+                                         IsVisibleChanged="RecoveryCode_IsVisibleChanged"/>
+                        </StackPanel>
+                        <Button Content="{x:Static r:Strings.ConsentRecover}" Click="Recover_Click"
+                                VerticalAlignment="Bottom" Style="{DynamicResource OutlinedButtonStyle}"/>
+                    </WrapPanel>
+                </StackPanel>
+            </StackPanel>
+            <TextBlock Style="{StaticResource ConsentParagraph}" Text="{Binding Feedback}"
+                       Visibility="{Binding Feedback, Converter={StaticResource StringToVisibilityConverter}}"/>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

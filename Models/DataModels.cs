@@ -276,6 +276,8 @@ public class AppSettings
     public string Language { get; set; } = GetSystemLanguage();
     public string GameRootPath { get; set; } = string.Empty;
     public bool IsFirstRun { get; set; } = true;
+    public bool? OnlineConsent { get; set; }
+    public bool EdgeOptIn { get; set; }
     public AppTheme Theme { get; set; } = AppTheme.Light;
     public bool UseCustomProxy { get; set; } = false;
     public string ProxyProtocol { get; set; } = "HTTP";
@@ -365,6 +367,9 @@ public sealed class DownloadRequest
     public long? ExpectedSize { get; set; }
     public string? ExpectedDigest { get; set; }
     public string? AssetName { get; set; }
+    /// <summary>已选版本的原始标签及发布渠道；旧记录仍可用完整下载地址精确匹配。</summary>
+    public string? ReleaseTag { get; set; }
+    public bool? PreRelease { get; set; }
 }
 
 public enum DownloadTaskStatus

@@ -18,6 +18,8 @@ public partial class LaunchCheckWindow : Window
         List<ModViewModel> allMods)
     {
         InitializeComponent();
+        DialogBounds.Attach(this);
+        SizeChanged += (_, e) => PageHeading.Visibility = e.NewSize.Height < 500 ? Visibility.Collapsed : Visibility.Visible;
 
         _viewModel = new LaunchCheckViewModel(
             settingsService,
@@ -27,6 +29,11 @@ public partial class LaunchCheckWindow : Window
 
         _viewModel.Initialize(allMods);
         _viewModel.CheckCompleted += OnCheckCompleted;
+        _viewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(LaunchCheckViewModel.CurrentStepIndex))
+                StepScroll.ScrollToTop();
+        };
 
         DataContext = _viewModel;
     }
